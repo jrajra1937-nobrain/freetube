@@ -105,9 +105,11 @@ struct SettingsScreen: View {
                     Text("yt-dlp is the engine that resolves YouTube stream URLs. FreeTube auto-refreshes it every 7 days from the official GitHub release. Tap Update now if a video stops playing — newer versions often fix breakage caused by YouTube's API changes.")
                 }
 
-                Section("Diagnostics") {
+                Section {
                     Label("Anonymized diagnostic export is not available yet.", systemImage: "lock.shield")
                         .foregroundStyle(.secondary)
+                } header: {
+                    Text("Diagnostics")
                 } footer: {
                     Text("Raw logs can contain account identifiers and temporary media URLs. Local file export is disabled until diagnostics are safely redacted.")
                 }
@@ -126,7 +128,7 @@ struct SettingsScreen: View {
                 }
 
                 Section {
-                    Text("FreeTube is a personal/sideload-only YouTube client. It uses YouTubeKit (cookie-based, no Google API key) plus yt-dlp for downloads. YouTube can change its internal API at any time — please be patient when things break.")
+                    Text("FreeTube is a personal iOS client for browsing and playing content when the service makes it available. Account sign-in is disabled. Playback and downloads depend on service responses and content permissions.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
@@ -149,3 +151,4 @@ struct SettingsScreen: View {
         }
     }
 }
+
