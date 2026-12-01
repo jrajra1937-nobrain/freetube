@@ -59,7 +59,7 @@ final class SubscriptionService: SubscriptionServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] fetchSubscriptionsPage failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] fetchSubscriptionsPage failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -79,7 +79,7 @@ final class SubscriptionService: SubscriptionServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] fetchSubscriptionsMore failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] fetchSubscriptionsMore failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -107,7 +107,7 @@ final class SubscriptionService: SubscriptionServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] subscribe failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] subscribe failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -128,7 +128,7 @@ final class SubscriptionService: SubscriptionServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] unsubscribe failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] unsubscribe failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }

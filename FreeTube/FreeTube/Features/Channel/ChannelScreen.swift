@@ -78,7 +78,7 @@ struct ChannelScreen: View {
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(channel.isSubscribed ? Color.gray.opacity(0.2) : Color.red)
+                    .background(channel.isSubscribed ? Color.gray.opacity(0.2) : Color.accentColor)
                     .foregroundStyle(channel.isSubscribed ? Color.primary : Color.white)
                     .clipShape(Capsule())
             }

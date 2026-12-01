@@ -51,7 +51,7 @@ final class YtDlpInfoService: Sendable {
             log.info("[probe] OK in \(String(format: "%.1f", dur), privacy: .public)s — \(media.formats.count, privacy: .public) formats title=\"\(media.title, privacy: .public)\"")
             return media
         } catch {
-            log.error("[probe] failed: \(String(describing: error), privacy: .public)")
+            log.error("[probe] failed: \(String(describing: error), privacy: .private)")
             throw error
         }
     }

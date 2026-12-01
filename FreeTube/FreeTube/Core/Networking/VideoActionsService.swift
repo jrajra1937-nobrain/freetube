@@ -34,7 +34,7 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] like failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] like failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -52,7 +52,7 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] dislike failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] dislike failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -70,7 +70,7 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] removeRating failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] removeRating failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }

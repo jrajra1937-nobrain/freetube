@@ -48,7 +48,7 @@ final class PlaylistService: PlaylistServicing {
                 data: [.browseId: browseID]
             )
         } catch {
-            log.error("PlaylistInfosResponse failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("PlaylistInfosResponse failed for \(id, privacy: .private): \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         return mapDetails(response: response, fallbackID: id)
@@ -138,7 +138,7 @@ final class PlaylistService: PlaylistServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[playlists] fetchHostable failed: \(String(describing: error), privacy: .public)")
+            log.error("[playlists] fetchHostable failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -159,7 +159,7 @@ final class PlaylistService: PlaylistServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[playlists] add failed: \(String(describing: error), privacy: .public)")
+            log.error("[playlists] add failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -205,7 +205,7 @@ final class PlaylistService: PlaylistServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[playlists] create failed: \(String(describing: error), privacy: .public)")
+            log.error("[playlists] create failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }

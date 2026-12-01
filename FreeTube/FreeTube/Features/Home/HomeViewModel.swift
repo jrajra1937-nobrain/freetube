@@ -27,7 +27,7 @@ final class HomeViewModel {
             sections = feed.sections
             continuationToken = feed.continuationToken
         } catch {
-            log.error("Home fetch failed: \(String(describing: error), privacy: .public)")
+            log.error("Home fetch failed: \(String(describing: error), privacy: .private)")
             errorState = ErrorState(from: error)
         }
     }

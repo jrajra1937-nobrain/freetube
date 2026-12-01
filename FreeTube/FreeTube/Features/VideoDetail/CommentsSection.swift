@@ -8,6 +8,7 @@ struct CommentsSection: View {
     /// when the user moves away from the queue to look at comments, which is what they wanted.
     /// The chevron pill still lets them collapse the body if they need the room back.
     @State private var isExpanded = true
+    @State private var showingReplyUnavailable = false
 
     init(videoID: String) {
         _model = State(wrappedValue: CommentsViewModel(videoID: videoID))
@@ -27,7 +28,7 @@ struct CommentsSection: View {
                             comment: comment,
                             onLike: { Task { await model.toggleLike(comment) } },
                             onDislike: { Task { await model.toggleDislike(comment) } },
-                            onReply: { /* TODO: present reply sheet */ },
+                            onReply: { showingReplyUnavailable = true },
                             onTranslate: { Task { await model.translate(comment) } }
                         )
                         if let translation = model.translations[comment.id] {
@@ -54,6 +55,11 @@ struct CommentsSection: View {
             }
         }
         .errorToast(Bindable(model).errorState)
+        .alert("Reply unavailable", isPresented: $showingReplyUnavailable) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Replies need an official sign-in flow, which is not available in this build.")
+        }
         // Mount-time load. Since `CommentsSection` only mounts when the panel toggles to
         // `.comments`, this fires the first time the user switches away from the queue, not on
         // every video view. Cheap re-mounts (same videoID) short-circuit because comments are

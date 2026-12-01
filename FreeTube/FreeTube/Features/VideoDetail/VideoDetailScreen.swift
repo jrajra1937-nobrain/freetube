@@ -5,6 +5,8 @@ import Kingfisher
 struct VideoDetailScreen: View {
     @State private var model: VideoDetailViewModel
     @Environment(PlayerStateManager.self) private var player
+    @State private var showingAccountUnavailable = false
+    @State private var preferences = UserPreferences()
 
     init(videoID: String) {
         _model = State(wrappedValue: VideoDetailViewModel(videoID: videoID))
@@ -33,6 +35,11 @@ struct VideoDetailScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
         .errorToast(Bindable(model).errorState)
+        .alert("Sign-in unavailable", isPresented: $showingAccountUnavailable) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Likes and online playlists need an official sign-in flow, which is not available in this build.")
+        }
     }
 
     private var thumbnail: some View {
@@ -71,31 +78,44 @@ struct VideoDetailScreen: View {
     private func actionsRow(_ info: VideoInfo) -> some View {
         HStack(spacing: 20) {
             Button {
-                Task { await model.toggleLike() }
+                showingAccountUnavailable = true
             } label: {
                 Label("\(info.likeCount ?? 0)", systemImage: info.isLikedByUser ? "hand.thumbsup.fill" : "hand.thumbsup")
             }
             Button {
-                Task { await model.toggleDislike() }
+                showingAccountUnavailable = true
             } label: {
                 Image(systemName: info.isDislikedByUser ? "hand.thumbsdown.fill" : "hand.thumbsdown")
             }
-            ShareLink(item: URL(string: "https://www.youtube.com/watch?v=\(info.video.id)")!) {
+            if let shareURL = URL(string: "https://www.youtube.com/watch?v=\(info.video.id)") {
+                ShareLink(item: shareURL) {
                 Label("Share", systemImage: "square.and.arrow.up")
+                }
             }
             Button {
-                // TODO: present SaveToPlaylistSheet
+                showingAccountUnavailable = true
             } label: {
                 Label("Save", systemImage: "bookmark")
             }
             Button {
-                // TODO: enqueue user download
+                Task {
+                    do {
+                        _ = try await DownloadManager.shared.ensureDownloaded(
+                            video: info.video,
+                            quality: preferences.preferredQuality,
+                            priority: .userInitiated
+                        )
+                    } catch {
+                        model.errorState = ErrorState(from: error)
+                    }
+                }
             } label: {
                 Label("Download", systemImage: "arrow.down.circle")
             }
         }
         .labelStyle(.iconOnly)
         .padding(.horizontal)
+        .tint(.accentColor)
     }
 
     @ViewBuilder

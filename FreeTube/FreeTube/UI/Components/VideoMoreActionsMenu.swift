@@ -142,7 +142,7 @@ struct VideoMoreActionsMenu: View {
                         try await actions.like(videoID: videoID)
                     }
                 } catch {
-                    log.error("[favorites] YouTube sync failed for \(videoID, privacy: .public): \(String(describing: error), privacy: .public)")
+                    log.error("[favorites] YouTube sync failed for \(videoID, privacy: .private): \(String(describing: error), privacy: .private)")
                 }
             }
         }

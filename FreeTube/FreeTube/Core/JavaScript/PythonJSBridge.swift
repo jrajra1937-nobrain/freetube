@@ -134,7 +134,7 @@ nonisolated enum PythonJSBridge {
             coreJS = try EJSResources.core()
             libJS = try EJSResources.lib()
         } catch {
-            log.error("EJS resources not found — skipping yt_dlp_ejs shim: \(String(describing: error), privacy: .public)")
+            log.error("EJS resources not found — skipping yt_dlp_ejs shim: \(String(describing: error), privacy: .private)")
             return
         }
 

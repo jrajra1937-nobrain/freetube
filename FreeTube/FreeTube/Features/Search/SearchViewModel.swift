@@ -85,7 +85,7 @@ final class SearchViewModel {
             suggestions = try await service.autocomplete(query: q)
         } catch {
             // Autocomplete failures are silent.
-            log.debug("Autocomplete failed: \(String(describing: error), privacy: .public)")
+            log.debug("Autocomplete failed: \(String(describing: error), privacy: .private)")
         }
     }
 }

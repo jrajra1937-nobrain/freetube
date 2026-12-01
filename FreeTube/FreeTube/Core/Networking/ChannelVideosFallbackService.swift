@@ -117,7 +117,7 @@ final class ChannelVideosFallbackService: Sendable {
         do {
             root = try JSONSerialization.jsonObject(with: data)
         } catch {
-            log.error("[channel-fallback] JSON parse failed kind=\(kind, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("[channel-fallback] JSON parse failed kind=\(kind, privacy: .private): \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.decoding(error)
         }
 

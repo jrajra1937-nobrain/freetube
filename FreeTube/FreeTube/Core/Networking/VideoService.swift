@@ -53,7 +53,7 @@ final class VideoService: VideoServicing {
             log.info("fetchInfo[IOS] ok id=\(id, privacy: .public) hls=\(info.streamingURL != nil, privacy: .public) formats=\(info.formats.count, privacy: .public)")
             return info
         } catch {
-            log.error("fetchInfo[IOS] FAILED id=\(id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("fetchInfo[IOS] FAILED id=\(id, privacy: .private): \(String(describing: error), privacy: .private)")
             await Self.clearSessionIfLoginRequired(error)
             throw YouTubeServiceError.network(error)
         }
@@ -70,7 +70,7 @@ final class VideoService: VideoServicing {
             let formats = (response.defaultFormats + response.downloadFormats).map(Mappers.format(from:))
             return VideoInfoWithFormats(info: info, formats: formats)
         } catch {
-            log.error("VideoInfosWithDownloadFormatsResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("VideoInfosWithDownloadFormatsResponse failed: \(String(describing: error), privacy: .private)")
             await Self.clearSessionIfLoginRequired(error)
             throw YouTubeServiceError.streamExtractionFailed
         }

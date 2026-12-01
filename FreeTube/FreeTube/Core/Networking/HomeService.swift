@@ -35,7 +35,7 @@ final class HomeService: HomeServicing {
             log.notice("HomeScreenResponse empty — falling back to discovery categories")
             return try await fetchDiscoveryFeed()
         } catch {
-            log.error("HomeScreenResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("HomeScreenResponse failed: \(String(describing: error), privacy: .private)")
             // Network failure → still try the discovery fallback so the tab isn't useless.
             if let fallback = try? await fetchDiscoveryFeed() {
                 return fallback
@@ -94,8 +94,8 @@ final class HomeService: HomeServicing {
 
     func fetchTrending() async throws -> [Video] {
         log.info("Fetching trending")
-        // TODO: TrendingVideosResponse — YouTubeKit doesn't ship a dedicated trending response; the
-        // home feed already covers the common case. Returning the home results here is acceptable.
+        // The current pinned YouTubeKit revision has no dedicated trending response. Use the
+        // anonymous home feed as an explicit fallback until the dependency exposes one.
         return try await fetchHome().sections.flatMap(\.videos)
     }
 }

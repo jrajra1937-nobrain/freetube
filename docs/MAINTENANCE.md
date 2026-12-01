@@ -17,7 +17,7 @@ Review the upstream diff before merging anything. Push only reviewed code to `de
 
 ## Dependency policy
 
-Preserve `Package.resolved` in source control. Review package release notes and diffs before updating package pins. Several dependencies currently resolve from mutable branches; record the resolved revisions and move to audited version/revision pins when feasible.
+Preserve `Package.resolved` in source control. Review package release notes and diffs before updating package pins. YouTubeKit is pinned to the exact revision recorded in `project.pbxproj` and `Package.resolved`; other packages use version ranges with the resulting versions fixed by `Package.resolved`. Do not switch a package back to a moving branch without reviewing the exact diff and recording why.
 
 ## Scheduled checks
 

@@ -50,7 +50,7 @@ final class AccountService: AccountServicing {
                 data: [:]
             )
         } catch {
-            log.error("[account] AccountInfosResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("[account] AccountInfosResponse failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         guard !response.isDisconnected else {
@@ -77,7 +77,7 @@ final class AccountService: AccountServicing {
                 data: [:]
             )
         } catch {
-            log.error("AccountLibraryResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("AccountLibraryResponse failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         guard !response.isDisconnected else {
@@ -130,7 +130,7 @@ final class AccountService: AccountServicing {
                 data: [:]
             )
         } catch {
-            log.error("AccountPlaylistsResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("AccountPlaylistsResponse failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         guard !response.isDisconnected else {

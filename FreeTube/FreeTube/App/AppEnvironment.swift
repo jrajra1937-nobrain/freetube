@@ -75,9 +75,9 @@ final class AppEnvironment {
                 }
             } catch {
                 if c.expected == "<should throw>" {
-                    log.info("[smoke] \(c.name, privacy: .public) OK (threw as expected): \(String(describing: error), privacy: .public)")
+                    log.info("[smoke] \(c.name, privacy: .private) OK (threw as expected): \(String(describing: error), privacy: .private)")
                 } else {
-                    log.error("[smoke] \(c.name, privacy: .public) FAILED (threw): \(String(describing: error), privacy: .public)")
+                    log.error("[smoke] \(c.name, privacy: .private) FAILED (threw): \(String(describing: error), privacy: .private)")
                 }
             }
         }

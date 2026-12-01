@@ -80,7 +80,7 @@ actor PythonRunner {
              progress: @escaping @Sendable ([String: PythonObject]) -> Void,
              log ytLog: @escaping @Sendable (String, String) -> Void,
              priority: Priority = .low) async throws {
-        log.info("[PythonRunner.run] enqueue priority=\(String(describing: priority), privacy: .public) argv0=\(argv.first ?? "?", privacy: .public)")
+        log.info("[PythonRunner.run] enqueue priority=\(String(describing: priority), privacy: .private) argv0=\(argv.first ?? "?", privacy: .private)")
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             let log = self.log
             let job: Job = {
@@ -90,7 +90,7 @@ actor PythonRunner {
                     log.info("[PythonRunner.run] job completed")
                     continuation.resume()
                 } catch {
-                    log.error("[PythonRunner.run] job threw: \(String(describing: error), privacy: .public)")
+                    log.error("[PythonRunner.run] job threw: \(String(describing: error), privacy: .private)")
                     continuation.resume(throwing: error)
                 }
             }
@@ -98,7 +98,7 @@ actor PythonRunner {
             case .high: highPriority.append(job)
             case .low:  lowPriority.append(job)
             }
-            log.info("[PythonRunner.run] enqueued; spawning pump (queue high=\(self.highPriority.count, privacy: .public) low=\(self.lowPriority.count, privacy: .public) isRunning=\(self.isRunning, privacy: .public))")
+            log.info("[PythonRunner.run] enqueued; spawning pump (queue high=\(self.highPriority.count, privacy: .private) low=\(self.lowPriority.count, privacy: .private) isRunning=\(self.isRunning, privacy: .private))")
             // Spawn a pump task — if one's already running it's a no-op, otherwise it drains
             // the queues sequentially. Detached to keep the priority on the work, not on the
             // caller (a UI-tap-priority caller shouldn't pin the entire download chain to that
@@ -120,7 +120,7 @@ actor PythonRunner {
     /// Same execution context as `run(argv:)`: a `Task.detached(priority: .utility)`
     /// inside `pump()`. Don't put SwiftUI / main-actor work in here — only Python.
     func runIsolated<T: Sendable>(_ work: @Sendable @escaping () async throws -> T) async throws -> T {
-        log.info("[PythonRunner.runIsolated] enqueue (queue high=\(self.highPriority.count, privacy: .public) low=\(self.lowPriority.count, privacy: .public) isRunning=\(self.isRunning, privacy: .public))")
+        log.info("[PythonRunner.runIsolated] enqueue (queue high=\(self.highPriority.count, privacy: .private) low=\(self.lowPriority.count, privacy: .private) isRunning=\(self.isRunning, privacy: .private))")
         return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, Error>) in
             let log = self.log
             let job: Job = {
@@ -130,7 +130,7 @@ actor PythonRunner {
                     log.info("[PythonRunner.runIsolated] work returned successfully")
                     continuation.resume(returning: result)
                 } catch {
-                    log.error("[PythonRunner.runIsolated] work threw: \(String(describing: error), privacy: .public)")
+                    log.error("[PythonRunner.runIsolated] work threw: \(String(describing: error), privacy: .private)")
                     continuation.resume(throwing: error)
                 }
             }
@@ -188,13 +188,13 @@ actor PythonRunner {
             isRunning = false
             log.info("[PythonRunner.pump] queue drained, exiting")
         }
-        log.info("[PythonRunner.pump] entering drain loop (high=\(self.highPriority.count, privacy: .public) low=\(self.lowPriority.count, privacy: .public))")
+        log.info("[PythonRunner.pump] entering drain loop (high=\(self.highPriority.count, privacy: .private) low=\(self.lowPriority.count, privacy: .private))")
 
         var ticketNumber = 0
         while let job = takeNext() {
             ticketNumber += 1
             let n = ticketNumber
-            log.info("[PythonRunner.pump] ticket #\(n, privacy: .public) starting on detached .utility task")
+            log.info("[PythonRunner.pump] ticket #\(n, privacy: .private) starting on detached .utility task")
             // Each job already owns its continuation and handles its own throwing; we just
             // run it on the cooperative pool and wait for completion before pulling the
             // next item. Strict serialization — never two Python interpreters at once.
@@ -202,7 +202,7 @@ actor PythonRunner {
                 await job()
             }
             _ = await task.value
-            log.info("[PythonRunner.pump] ticket #\(n, privacy: .public) finished; next…")
+            log.info("[PythonRunner.pump] ticket #\(n, privacy: .private) finished; next…")
         }
     }
 
@@ -351,20 +351,20 @@ final class DownloadManager: TemporaryDownloading {
     /// pending `.background` items (playlist Download All, queue prefetch). The currently-running
     /// yt-dlp cannot be preempted, but the new high-priority item runs immediately after it.
     func ensureDownloaded(video: Video, quality: VideoQuality, priority: DownloadPriority = .background) async throws -> URL {
-        log.info("ensureDownloaded(\(video.id, privacy: .public)) — title=\"\(video.title, privacy: .public)\" quality=\(quality.rawValue, privacy: .public) priority=\(String(describing: priority), privacy: .public)")
+        log.info("ensureDownloaded(\(video.id, privacy: .private)) — title=\"\(video.title, privacy: .private)\" quality=\(quality.rawValue, privacy: .private) priority=\(String(describing: priority), privacy: .private)")
         if let existing = localFile(for: video.id) {
-            log.info("ensureDownloaded(\(video.id, privacy: .public)): cache hit, skipping yt-dlp")
+            log.info("ensureDownloaded(\(video.id, privacy: .private)): cache hit, skipping yt-dlp")
             return existing
         }
 
         if let inflightTask = inflight[video.id] {
-            log.info("ensureDownloaded(\(video.id, privacy: .public)): joining inflight task")
+            log.info("ensureDownloaded(\(video.id, privacy: .private)): joining inflight task")
             return try await inflightTask.value
         }
 
-        log.info("ensureDownloaded(\(video.id, privacy: .public)): checking network gate (allowCellular=\(self.preferences.allowCellularDownloads, privacy: .public))")
+        log.info("ensureDownloaded(\(video.id, privacy: .private)): checking network gate (allowCellular=\(self.preferences.allowCellularDownloads, privacy: .private))")
         try await waitForAllowedNetwork()
-        log.info("ensureDownloaded(\(video.id, privacy: .public)): network gate passed, spawning download task")
+        log.info("ensureDownloaded(\(video.id, privacy: .private)): network gate passed, spawning download task")
 
         let task = Task<URL, Error> { @MainActor [weak self] in
             guard let self else { throw YouTubeServiceError.unknown(NSError(domain: "DownloadManager", code: -1)) }
@@ -384,7 +384,7 @@ final class DownloadManager: TemporaryDownloading {
         // File-system backed: removing the file drops its xattr too. `DownloadsStore` posts
         // the change notification on our behalf so the Downloads tab refreshes.
         DownloadsStore.shared.delete(at: url)
-        log.info("Deleted download \(videoID, privacy: .public)")
+        log.info("Deleted download \(videoID, privacy: .private)")
     }
 
     func cancel(taskID: String) {
@@ -423,9 +423,9 @@ final class DownloadManager: TemporaryDownloading {
 
     private func runYoutubeDLDownload(video: Video, quality: VideoQuality, priority: DownloadPriority = .background) async throws -> URL {
         let startedAt = Date()
-        log.info("yt-dlp[\(video.id, privacy: .public)] runYoutubeDLDownload start quality=\(quality.rawValue, privacy: .public)")
+        log.info("yt-dlp[\(video.id, privacy: .private)] runYoutubeDLDownload start quality=\(quality.rawValue, privacy: .private)")
         let snapshotID = UUID().uuidString
-        log.debug("yt-dlp[\(video.id, privacy: .public)] snapshotID=\(snapshotID, privacy: .public) → state=queued")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] snapshotID=\(snapshotID, privacy: .private) → state=queued")
         publish(snapshot: DownloadTaskSnapshot(
             id: snapshotID,
             videoID: video.id,
@@ -437,7 +437,7 @@ final class DownloadManager: TemporaryDownloading {
         let destination = Self.fileURL(for: video.id)
         let downloadsDir = destination.deletingLastPathComponent()
         let stem = destination.deletingPathExtension().lastPathComponent
-        log.debug("yt-dlp[\(video.id, privacy: .public)] destination=\(destination.path, privacy: .public)")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] destination=\(destination.path, privacy: .private)")
 
         // Pre-download filesystem work — creating the dir and scanning for stale siblings — runs
         // on a `.utility` background task instead of blocking the main actor. With several
@@ -461,7 +461,7 @@ final class DownloadManager: TemporaryDownloading {
         // via AVAssetExportSession is the robust path. We still keep a single-file fallback
         // (`best[ext=mp4]/best`) for the rare case where YouTube serves a combined progressive file.
         let formatString = Self.formatString(for: quality)
-        log.debug("yt-dlp[\(video.id, privacy: .public)] format selector=\(formatString, privacy: .public)")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] format selector=\(formatString, privacy: .private)")
         // Output template includes `%(format_id)s` so individual streams land at predictable paths
         // we can find afterwards. Final destination is set by us after the Swift-side mux.
         let outputTemplate = destination.deletingPathExtension().path + ".%(format_id)s.%(ext)s"
@@ -499,8 +499,8 @@ final class DownloadManager: TemporaryDownloading {
             "--ffmpeg-location", "/dev/null/no-ffmpeg"
         ]
 
-        log.info("yt-dlp[\(video.id, privacy: .public)] argv=\(argv.joined(separator: " "), privacy: .public)")
-        log.debug("yt-dlp[\(video.id, privacy: .public)] → state=downloading(0)")
+        log.info("yt-dlp[\(video.id, privacy: .private)] argv=\(argv.joined(separator: " "), privacy: .private)")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] → state=downloading(0)")
         publish(snapshot: DownloadTaskSnapshot(
             id: snapshotID,
             videoID: video.id,
@@ -510,7 +510,7 @@ final class DownloadManager: TemporaryDownloading {
         ))
 
         do {
-            log.info("yt-dlp[\(video.id, privacy: .public)] invoking yt_dlp() — first launch triggers Python module download (serialized on dedicated thread via PythonRunner)")
+            log.info("yt-dlp[\(video.id, privacy: .private)] invoking yt_dlp() — first launch triggers Python module download (serialized on dedicated thread via PythonRunner)")
             try await PythonRunner.shared.run(argv: argv, progress: { [weak self] dict in
                 guard let self else { return }
                 // CRITICAL: PythonKit's `PythonObject` is reference-counted on Python's GIL thread.
@@ -580,7 +580,7 @@ final class DownloadManager: TemporaryDownloading {
         }
 
         let elapsed = Date().timeIntervalSince(startedAt)
-        log.info("yt-dlp[\(video.id, privacy: .public)] returned after \(String(format: "%.1f", elapsed), privacy: .public)s — locating output files")
+        log.info("yt-dlp[\(video.id, privacy: .private)] returned after \(String(format: "%.1f", elapsed), privacy: .private)s — locating output files")
 
         // yt-dlp wrote individual streams to <id>.<format_id>.<ext> (e.g. wh4YepmEtZk.135.mp4 +
         // wh4YepmEtZk.140.m4a). Run the candidate scan off-main since `contentsOfDirectory` on a
@@ -591,7 +591,7 @@ final class DownloadManager: TemporaryDownloading {
             // Don't include the canonical destination itself in mux inputs.
             return candidates.filter { $0.path != destination.path }
         }.value
-        log.debug("yt-dlp[\(video.id, privacy: .public)] candidate files: \(intermediates.map(\.lastPathComponent).joined(separator: ", "), privacy: .public)")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] candidate files: \(intermediates.map(\.lastPathComponent).joined(separator: ", "), privacy: .private)")
 
         let videoFile = intermediates.first { url in
             ["mp4", "webm", "mkv"].contains(url.pathExtension.lowercased()) &&
@@ -601,11 +601,11 @@ final class DownloadManager: TemporaryDownloading {
         let audioFile = intermediates.first { ["m4a", "mp3", "aac", "opus"].contains($0.pathExtension.lowercased()) }
 
         if let videoFile, let audioFile {
-            log.info("yt-dlp[\(video.id, privacy: .public)] muxing video=\(videoFile.lastPathComponent, privacy: .public) audio=\(audioFile.lastPathComponent, privacy: .public)")
+            log.info("yt-dlp[\(video.id, privacy: .private)] muxing video=\(videoFile.lastPathComponent, privacy: .private) audio=\(audioFile.lastPathComponent, privacy: .private)")
             do {
                 try await muxToDestination(video: videoFile, audio: audioFile, destination: destination)
             } catch {
-                log.error("yt-dlp[\(video.id, privacy: .public)] Swift-side mux failed: \(String(describing: error), privacy: .public)")
+                log.error("yt-dlp[\(video.id, privacy: .private)] Swift-side mux failed: \(String(describing: error), privacy: .private)")
                 publish(snapshot: DownloadTaskSnapshot(
                     id: snapshotID,
                     videoID: video.id,
@@ -625,12 +625,12 @@ final class DownloadManager: TemporaryDownloading {
             }.value
         } else if let single = intermediates.first {
             // Single combined progressive file — just rename it to the destination.
-            log.info("yt-dlp[\(video.id, privacy: .public)] single-file mode (no mux needed): \(single.lastPathComponent, privacy: .public)")
+            log.info("yt-dlp[\(video.id, privacy: .private)] single-file mode (no mux needed): \(single.lastPathComponent, privacy: .private)")
             try? FileManager.default.removeItem(at: destination)
             do {
                 try FileManager.default.moveItem(at: single, to: destination)
             } catch {
-                log.error("yt-dlp[\(video.id, privacy: .public)] could not move \(single.path, privacy: .public) → destination: \(String(describing: error), privacy: .public)")
+                log.error("yt-dlp[\(video.id, privacy: .private)] could not move \(single.path, privacy: .private) → destination: \(String(describing: error), privacy: .private)")
                 throw YouTubeServiceError.streamExtractionFailed
             }
         }
@@ -648,12 +648,12 @@ final class DownloadManager: TemporaryDownloading {
         }
 
         let fileSize = (try? FileManager.default.attributesOfItem(atPath: destination.path)[.size] as? NSNumber)?.int64Value ?? 0
-        log.info("yt-dlp[\(video.id, privacy: .public)] file on disk: size=\(fileSize, privacy: .public) bytes path=\(destination.path, privacy: .public)")
+        log.info("yt-dlp[\(video.id, privacy: .private)] file on disk: size=\(fileSize, privacy: .private) bytes path=\(destination.path, privacy: .private)")
 
-        log.debug("yt-dlp[\(video.id, privacy: .public)] writing download metadata xattr")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] writing download metadata xattr")
         await persistDownloaded(video: video, fileURL: destination)
 
-        log.debug("yt-dlp[\(video.id, privacy: .public)] → state=completed")
+        log.debug("yt-dlp[\(video.id, privacy: .private)] → state=completed")
         publish(snapshot: DownloadTaskSnapshot(
             id: snapshotID,
             videoID: video.id,
@@ -668,7 +668,7 @@ final class DownloadManager: TemporaryDownloading {
             self.publishSnapshots()
         }
 
-        log.info("yt-dlp[\(video.id, privacy: .public)] SUCCESS in \(String(format: "%.1f", elapsed), privacy: .public)s → \(destination.path, privacy: .public)")
+        log.info("yt-dlp[\(video.id, privacy: .private)] SUCCESS in \(String(format: "%.1f", elapsed), privacy: .private)s → \(destination.path, privacy: .private)")
         return destination
     }
 
@@ -698,7 +698,7 @@ final class DownloadManager: TemporaryDownloading {
             }
             lastProgressPublishedAt[videoID] = now
 
-            log.debug("yt-dlp[\(videoID, privacy: .public)] \(phase, privacy: .public) progress: \(String(format: "%.1f", progress * 100), privacy: .public)% (\(downloaded, privacy: .public)/\(total, privacy: .public) B) speed=\(speed, privacy: .public) B/s eta=\(eta, privacy: .public)s")
+            log.debug("yt-dlp[\(videoID, privacy: .private)] \(phase, privacy: .private) progress: \(String(format: "%.1f", progress * 100), privacy: .private)% (\(downloaded, privacy: .private)/\(total, privacy: .private) B) speed=\(speed, privacy: .private) B/s eta=\(eta, privacy: .private)s")
             // Avoid an Observable write when the phase didn't actually change. SwiftUI's
             // `@Observable` macro fires on every assignment, even to the same value.
             if phaseByVideoID[videoID] != phase {
@@ -712,7 +712,7 @@ final class DownloadManager: TemporaryDownloading {
                 createdAt: .now
             ))
         } else if status == "finished" {
-            log.info("yt-dlp[\(videoID, privacy: .public)] \(phase, privacy: .public) finished — moving to next phase")
+            log.info("yt-dlp[\(videoID, privacy: .private)] \(phase, privacy: .private) finished — moving to next phase")
             // Clear known progress so the UI overlay flips from "Downloading 100%" to a spinner.
             progressByVideoID.removeValue(forKey: videoID)
             // Reset throttle so the next phase (audio after video, or mux) gets its first event
@@ -721,10 +721,10 @@ final class DownloadManager: TemporaryDownloading {
             // Note: don't clear phase here — keep showing the last label until the next downloading
             // event sets it.
         } else if status == "error" {
-            log.error("yt-dlp[\(videoID, privacy: .public)] progress hook reports error")
+            log.error("yt-dlp[\(videoID, privacy: .private)] progress hook reports error")
             lastProgressPublishedAt.removeValue(forKey: videoID)
         } else {
-            log.debug("yt-dlp[\(videoID, privacy: .public)] progress hook status=\(status, privacy: .public)")
+            log.debug("yt-dlp[\(videoID, privacy: .private)] progress hook status=\(status, privacy: .private)")
         }
     }
 
@@ -733,7 +733,7 @@ final class DownloadManager: TemporaryDownloading {
     private func persistDownloaded(video: Video, fileURL: URL) async {
         let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber)?.int64Value ?? 0
         let thumb = await downloadThumbnailData(url: video.thumbnailURL)
-        log.debug("persistDownloaded(\(video.id, privacy: .public)) thumb=\(thumb == nil ? "nil" : "\(thumb!.count)B", privacy: .public) size=\(size, privacy: .public)")
+        log.debug("persistDownloaded(\(video.id, privacy: .private)) thumb=\(thumb == nil ? "nil" : "\(thumb!.count)B", privacy: .private) size=\(size, privacy: .private)")
         // File-system + xattr backed (no SwiftData): the metadata travels with the file.
         // `DownloadsStore.write` compresses the thumbnail to ~10 KB JPEG and posts the
         // change notification so the Downloads tab re-renders.
@@ -746,7 +746,7 @@ final class DownloadManager: TemporaryDownloading {
             rawThumbnail: thumb,
             at: fileURL
         )
-        log.info("persistDownloaded(\(video.id, privacy: .public)) wrote xattr size=\(size, privacy: .public) bytes")
+        log.info("persistDownloaded(\(video.id, privacy: .private)) wrote xattr size=\(size, privacy: .private) bytes")
         enforceCacheLimit()
     }
 
@@ -778,7 +778,7 @@ final class DownloadManager: TemporaryDownloading {
     /// `FFmpegSupport.ffmpeg(_:)` *directly* from Swift sidesteps Python entirely — the longjmp
     /// lands at the C `setjmp` inside the library and control returns to Swift cleanly.
     private func muxToDestination(video: URL, audio: URL, destination: URL) async throws {
-        log.info("mux via ffmpeg: video=\(video.lastPathComponent, privacy: .public) audio=\(audio.lastPathComponent, privacy: .public)")
+        log.info("mux via ffmpeg: video=\(video.lastPathComponent, privacy: .private) audio=\(audio.lastPathComponent, privacy: .private)")
         try? FileManager.default.removeItem(at: destination)
 
         let args: [String] = [
@@ -794,7 +794,7 @@ final class DownloadManager: TemporaryDownloading {
             "-movflags", "+faststart",
             destination.path
         ]
-        log.info("ffmpeg argv: \(args.joined(separator: " "), privacy: .public)")
+        log.info("ffmpeg argv: \(args.joined(separator: " "), privacy: .private)")
 
         let startedAt = Date()
         // Route every ffmpeg invocation through the shared `FFmpegRunner` actor. ffmpeg's C
@@ -804,21 +804,21 @@ final class DownloadManager: TemporaryDownloading {
         // and two of them stomping global buffers blew up inside `ff_format_shift_data`.
         let exitCode = await FFmpegRunner.shared.run(args)
         let elapsed = Date().timeIntervalSince(startedAt)
-        log.info("ffmpeg returned exit=\(exitCode, privacy: .public) in \(String(format: "%.1f", elapsed), privacy: .public)s")
+        log.info("ffmpeg returned exit=\(exitCode, privacy: .private) in \(String(format: "%.1f", elapsed), privacy: .private)s")
 
         guard exitCode == 0 else {
-            log.error("ffmpeg failed exit=\(exitCode, privacy: .public)")
+            log.error("ffmpeg failed exit=\(exitCode, privacy: .private)")
             throw YouTubeServiceError.streamExtractionFailed
         }
         guard FileManager.default.fileExists(atPath: destination.path) else {
-            log.error("ffmpeg returned 0 but output missing at \(destination.path, privacy: .public)")
+            log.error("ffmpeg returned 0 but output missing at \(destination.path, privacy: .private)")
             throw YouTubeServiceError.streamExtractionFailed
         }
 
         // Sanity-log the final duration so any future regression is obvious in os_log.
         let asset = AVURLAsset(url: destination)
         if let dur = try? await asset.load(.duration) {
-            log.info("ffmpeg-muxed file duration=\(dur.seconds, privacy: .public)s path=\(destination.lastPathComponent, privacy: .public)")
+            log.info("ffmpeg-muxed file duration=\(dur.seconds, privacy: .private)s path=\(destination.lastPathComponent, privacy: .private)")
         }
     }
 
@@ -826,7 +826,7 @@ final class DownloadManager: TemporaryDownloading {
     /// DASH-fragmented mp4 correctly (see `muxToDestination` for the gory details).
     @available(*, deprecated)
     private func muxViaAVFoundation(video: URL, audio: URL, destination: URL) async throws {
-        log.info("mux: video=\(video.lastPathComponent, privacy: .public) audio=\(audio.lastPathComponent, privacy: .public)")
+        log.info("mux: video=\(video.lastPathComponent, privacy: .private) audio=\(audio.lastPathComponent, privacy: .private)")
         let videoAsset = AVURLAsset(url: video)
         let audioAsset = AVURLAsset(url: audio)
 
@@ -840,11 +840,11 @@ final class DownloadManager: TemporaryDownloading {
         )
 
         guard let videoTrack = vTracks.first else {
-            log.error("mux: no video track in \(video.lastPathComponent, privacy: .public)")
+            log.error("mux: no video track in \(video.lastPathComponent, privacy: .private)")
             throw YouTubeServiceError.streamExtractionFailed
         }
         guard let audioTrack = aTracks.first else {
-            log.error("mux: no audio track in \(audio.lastPathComponent, privacy: .public)")
+            log.error("mux: no audio track in \(audio.lastPathComponent, privacy: .private)")
             throw YouTubeServiceError.streamExtractionFailed
         }
 
@@ -853,14 +853,14 @@ final class DownloadManager: TemporaryDownloading {
         let videoSegments = try await videoTrack.load(.segments)
         let audioSegments = try await audioTrack.load(.segments)
 
-        log.info("mux: asset durations video=\(videoDur.seconds, privacy: .public)s audio=\(audioDur.seconds, privacy: .public)s")
-        log.info("mux: track ranges video=[start=\(videoTrackRange.start.seconds, privacy: .public), dur=\(videoTrackRange.duration.seconds, privacy: .public)] audio=[start=\(audioTrackRange.start.seconds, privacy: .public), dur=\(audioTrackRange.duration.seconds, privacy: .public)]")
-        log.info("mux: segments video=\(videoSegments.count, privacy: .public) audio=\(audioSegments.count, privacy: .public)")
+        log.info("mux: asset durations video=\(videoDur.seconds, privacy: .private)s audio=\(audioDur.seconds, privacy: .private)s")
+        log.info("mux: track ranges video=[start=\(videoTrackRange.start.seconds, privacy: .private), dur=\(videoTrackRange.duration.seconds, privacy: .private)] audio=[start=\(audioTrackRange.start.seconds, privacy: .private), dur=\(audioTrackRange.duration.seconds, privacy: .private)]")
+        log.info("mux: segments video=\(videoSegments.count, privacy: .private) audio=\(audioSegments.count, privacy: .private)")
         for (i, seg) in videoSegments.enumerated() {
-            log.info("mux:   video.seg[\(i, privacy: .public)] empty=\(seg.isEmpty, privacy: .public) src=[\(seg.timeMapping.source.start.seconds, privacy: .public), dur=\(seg.timeMapping.source.duration.seconds, privacy: .public)] tgt=[\(seg.timeMapping.target.start.seconds, privacy: .public), dur=\(seg.timeMapping.target.duration.seconds, privacy: .public)]")
+            log.info("mux:   video.seg[\(i, privacy: .private)] empty=\(seg.isEmpty, privacy: .private) src=[\(seg.timeMapping.source.start.seconds, privacy: .private), dur=\(seg.timeMapping.source.duration.seconds, privacy: .private)] tgt=[\(seg.timeMapping.target.start.seconds, privacy: .private), dur=\(seg.timeMapping.target.duration.seconds, privacy: .private)]")
         }
         for (i, seg) in audioSegments.enumerated() {
-            log.info("mux:   audio.seg[\(i, privacy: .public)] empty=\(seg.isEmpty, privacy: .public) src=[\(seg.timeMapping.source.start.seconds, privacy: .public), dur=\(seg.timeMapping.source.duration.seconds, privacy: .public)] tgt=[\(seg.timeMapping.target.start.seconds, privacy: .public), dur=\(seg.timeMapping.target.duration.seconds, privacy: .public)]")
+            log.info("mux:   audio.seg[\(i, privacy: .private)] empty=\(seg.isEmpty, privacy: .private) src=[\(seg.timeMapping.source.start.seconds, privacy: .private), dur=\(seg.timeMapping.source.duration.seconds, privacy: .private)] tgt=[\(seg.timeMapping.target.start.seconds, privacy: .private), dur=\(seg.timeMapping.target.duration.seconds, privacy: .private)]")
         }
 
         // The track's *real* media content range is the first non-empty segment's source range.
@@ -870,15 +870,15 @@ final class DownloadManager: TemporaryDownloading {
         let firstAudioSegment = audioSegments.first(where: { !$0.isEmpty }).map { $0.timeMapping.source }
         let videoMediaRange = firstVideoSegment ?? CMTimeRange(start: .zero, duration: videoDur)
         let audioMediaRange = firstAudioSegment ?? CMTimeRange(start: .zero, duration: audioDur)
-        log.info("mux: chosen video media range=[start=\(videoMediaRange.start.seconds, privacy: .public), dur=\(videoMediaRange.duration.seconds, privacy: .public)]")
-        log.info("mux: chosen audio media range=[start=\(audioMediaRange.start.seconds, privacy: .public), dur=\(audioMediaRange.duration.seconds, privacy: .public)]")
+        log.info("mux: chosen video media range=[start=\(videoMediaRange.start.seconds, privacy: .private), dur=\(videoMediaRange.duration.seconds, privacy: .private)]")
+        log.info("mux: chosen audio media range=[start=\(audioMediaRange.start.seconds, privacy: .private), dur=\(audioMediaRange.duration.seconds, privacy: .private)]")
 
         let cap = CMTimeMinimum(videoDur, audioDur)
         let mergedDuration = CMTimeMinimum(
             CMTimeMinimum(videoMediaRange.duration, audioMediaRange.duration),
             cap
         )
-        log.info("mux: merged target duration=\(mergedDuration.seconds, privacy: .public)s (cap=\(cap.seconds, privacy: .public)s)")
+        log.info("mux: merged target duration=\(mergedDuration.seconds, privacy: .private)s (cap=\(cap.seconds, privacy: .private)s)")
 
         let composition = AVMutableComposition()
         guard let compVideo = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid),
@@ -892,19 +892,19 @@ final class DownloadManager: TemporaryDownloading {
         // both have content. Both inserts target composition timeline `.zero` — overlay, not concat.
         let videoInsertRange = CMTimeRange(start: videoMediaRange.start, duration: mergedDuration)
         let audioInsertRange = CMTimeRange(start: audioMediaRange.start, duration: mergedDuration)
-        log.info("mux: inserting video range=[\(videoInsertRange.start.seconds, privacy: .public), dur=\(videoInsertRange.duration.seconds, privacy: .public)] audio range=[\(audioInsertRange.start.seconds, privacy: .public), dur=\(audioInsertRange.duration.seconds, privacy: .public)]")
+        log.info("mux: inserting video range=[\(videoInsertRange.start.seconds, privacy: .private), dur=\(videoInsertRange.duration.seconds, privacy: .private)] audio range=[\(audioInsertRange.start.seconds, privacy: .private), dur=\(audioInsertRange.duration.seconds, privacy: .private)]")
         try compVideo.insertTimeRange(videoInsertRange, of: videoTrack, at: .zero)
         try compAudio.insertTimeRange(audioInsertRange, of: audioTrack, at: .zero)
 
-        log.info("mux: composition built. duration=\(composition.duration.seconds, privacy: .public)s tracks=\(composition.tracks.count, privacy: .public)")
+        log.info("mux: composition built. duration=\(composition.duration.seconds, privacy: .private)s tracks=\(composition.tracks.count, privacy: .private)")
         for (i, track) in composition.tracks.enumerated() {
-            log.info("mux:  comp.tracks[\(i, privacy: .public)] mediaType=\(track.mediaType.rawValue, privacy: .public) segments=\(track.segments.count, privacy: .public) timeRange=[start=\(track.timeRange.start.seconds, privacy: .public), dur=\(track.timeRange.duration.seconds, privacy: .public)]")
+            log.info("mux:  comp.tracks[\(i, privacy: .private)] mediaType=\(track.mediaType.rawValue, privacy: .private) segments=\(track.segments.count, privacy: .private) timeRange=[start=\(track.timeRange.start.seconds, privacy: .private), dur=\(track.timeRange.duration.seconds, privacy: .private)]")
         }
 
         // Diagnostic — if the composition is somehow longer than the media-duration cap, the rest of
         // the file would be garbage on playback. Bail rather than ship a broken mp4.
         if composition.duration > CMTimeMultiplyByFloat64(cap, multiplier: 1.05) {
-            log.error("mux: composition duration \(composition.duration.seconds, privacy: .public)s exceeds 105%% of media cap \(cap.seconds, privacy: .public)s — refusing to export this would be doubled")
+            log.error("mux: composition duration \(composition.duration.seconds, privacy: .private)s exceeds 105%% of media cap \(cap.seconds, privacy: .private)s — refusing to export this would be doubled")
             throw YouTubeServiceError.streamExtractionFailed
         }
 
@@ -913,13 +913,13 @@ final class DownloadManager: TemporaryDownloading {
         // Passthrough first; only re-encode if passthrough refuses the codec combo.
         if try await runExport(composition: composition, preset: AVAssetExportPresetPassthrough, destination: destination) {
             await logExportedDuration(destination)
-            log.info("mux: passthrough export succeeded → \(destination.path, privacy: .public)")
+            log.info("mux: passthrough export succeeded → \(destination.path, privacy: .private)")
             return
         }
         log.notice("mux: passthrough rejected the codec combo, re-encoding via HighestQuality preset")
         if try await runExport(composition: composition, preset: AVAssetExportPresetHighestQuality, destination: destination) {
             await logExportedDuration(destination)
-            log.info("mux: re-encode succeeded → \(destination.path, privacy: .public)")
+            log.info("mux: re-encode succeeded → \(destination.path, privacy: .private)")
             return
         }
         throw YouTubeServiceError.streamExtractionFailed
@@ -930,7 +930,7 @@ final class DownloadManager: TemporaryDownloading {
     private func logExportedDuration(_ url: URL) async {
         let asset = AVURLAsset(url: url)
         if let duration = try? await asset.load(.duration) {
-            log.info("mux: exported file duration=\(duration.seconds, privacy: .public)s path=\(url.lastPathComponent, privacy: .public)")
+            log.info("mux: exported file duration=\(duration.seconds, privacy: .private)s path=\(url.lastPathComponent, privacy: .private)")
         }
     }
 
@@ -938,14 +938,14 @@ final class DownloadManager: TemporaryDownloading {
     /// `destination`. Returns true on .completed, false on .cancelled, throws on .failed.
     private func runExport(composition: AVMutableComposition, preset: String, destination: URL) async throws -> Bool {
         guard let session = AVAssetExportSession(asset: composition, presetName: preset) else {
-            log.error("mux: could not init AVAssetExportSession for preset=\(preset, privacy: .public)")
+            log.error("mux: could not init AVAssetExportSession for preset=\(preset, privacy: .private)")
             return false
         }
         session.outputURL = destination
         session.outputFileType = .mp4
         session.shouldOptimizeForNetworkUse = true
 
-        log.debug("mux: export start preset=\(preset, privacy: .public)")
+        log.debug("mux: export start preset=\(preset, privacy: .private)")
         await session.export()
 
         switch session.status {
@@ -953,13 +953,13 @@ final class DownloadManager: TemporaryDownloading {
             return true
         case .failed:
             let err = session.error?.localizedDescription ?? "unknown"
-            log.error("mux: export failed preset=\(preset, privacy: .public) error=\(err, privacy: .public)")
+            log.error("mux: export failed preset=\(preset, privacy: .private) error=\(err, privacy: .private)")
             return false
         case .cancelled:
-            log.notice("mux: export cancelled preset=\(preset, privacy: .public)")
+            log.notice("mux: export cancelled preset=\(preset, privacy: .private)")
             return false
         default:
-            log.error("mux: export ended in unexpected state \(session.status.rawValue, privacy: .public)")
+            log.error("mux: export ended in unexpected state \(session.status.rawValue, privacy: .private)")
             return false
         }
     }
@@ -1062,6 +1062,6 @@ final class DownloadManager: TemporaryDownloading {
 
     private func publishSnapshots() {
         activeTasks = Array(tasks.values).sorted { $0.createdAt > $1.createdAt }
-        log.debug("publishSnapshots: \(self.activeTasks.count, privacy: .public) entries")
+        log.debug("publishSnapshots: \(self.activeTasks.count, privacy: .private) entries")
     }
 }

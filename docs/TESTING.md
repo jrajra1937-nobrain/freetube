@@ -2,7 +2,7 @@
 
 ## Baseline inventory
 
-The audited repository contains no `FreeTubeTests` directory, XCTest target, or test scheme. Therefore no automated tests were run or passed during source audit. The manual workflow skips XCTest explicitly if the project still has no unit-test target; it does not mark skipped tests as passing.
+The Personal Edition adds an app-hosted `FreeTubeTests` XCTest target and a shared `FreeTube` scheme. The initial focused tests cover cache hits, cache misses, priority/quality forwarding, and download-error propagation in `PlaybackResolver`. They use a mock download manager and do not make network or account requests.
 
 ## CI commands
 
@@ -15,11 +15,11 @@ xcodebuild build -project FreeTube/FreeTube.xcodeproj -scheme FreeTube -configur
 xcodebuild build -project FreeTube/FreeTube.xcodeproj -scheme FreeTube -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
 ```
 
-If an XCTest target is later added, CI runs `xcodebuild test` on an iPhone 17 simulator. Build/test logs are artifacts.
+CI runs `xcodebuild test` on an iPhone 17 simulator before its Release builds. Build/test logs are artifacts.
 
 ## Required automated coverage
 
-Add unit tests for cookie-domain selection and missing-cookie behavior without real credentials; Keychain wrapper error handling via an injectable interface; logout clearing state; search mapping and pagination; local cache eviction; queue ordering and resume positions; playback resolver fallbacks; download errors/cancellation; audio interruption event handling; and UI loading/empty/error states using mocks.
+Remaining useful coverage includes search mapping and pagination, queue ordering and resume positions, download cancellation, audio interruption events, and UI loading/empty/error states using mocks. Do not introduce credential/cookie fixtures while sign-in is disabled.
 
 Never put real cookies, account credentials, signed media URLs, or private user content in fixtures. Mock network responses and keep logs redacted.
 

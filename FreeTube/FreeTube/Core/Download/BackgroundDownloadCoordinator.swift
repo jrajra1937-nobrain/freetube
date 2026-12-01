@@ -56,7 +56,7 @@ final class BackgroundDownloadCoordinator: NSObject {
             try BGTaskScheduler.shared.submit(request)
             log.info("Scheduled BG processing task")
         } catch {
-            log.error("Failed to schedule BG task: \(String(describing: error), privacy: .public)")
+            log.error("Failed to schedule BG task: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -83,7 +83,7 @@ extension BackgroundDownloadCoordinator: URLSessionDownloadDelegate {
         downloadTask: URLSessionDownloadTask,
         didFinishDownloadingTo location: URL
     ) {
-        log.info("Download finished to temp \(location.path, privacy: .public)")
+        log.info("Download finished to temp \(location.path, privacy: .private)")
         // TODO: hand off to DownloadManager for final placement + SwiftData insertion.
     }
 
@@ -93,7 +93,7 @@ extension BackgroundDownloadCoordinator: URLSessionDownloadDelegate {
         didCompleteWithError error: Error?
     ) {
         if let error {
-            log.error("Download error: \(String(describing: error), privacy: .public)")
+            log.error("Download error: \(String(describing: error), privacy: .private)")
         }
     }
 

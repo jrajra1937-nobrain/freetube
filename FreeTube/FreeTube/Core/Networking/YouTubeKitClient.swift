@@ -53,7 +53,7 @@ nonisolated final class YouTubeKitClient: @unchecked Sendable {
                 log.error("SearchResponse returned no visitorData")
             }
         } catch {
-            log.error("Visitor-data bootstrap failed: \(String(describing: error), privacy: .public)")
+            log.error("Visitor-data bootstrap failed: \(String(describing: error), privacy: .private)")
         }
     }
 }

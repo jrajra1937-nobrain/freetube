@@ -205,7 +205,7 @@ final class DownloadsStore {
             try FileManager.default.removeItem(at: fileURL)
             log.info("deleted \(fileURL.lastPathComponent, privacy: .public)")
         } catch {
-            log.error("delete failed for \(fileURL.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("delete failed for \(fileURL.lastPathComponent, privacy: .private): \(String(describing: error), privacy: .private)")
         }
         NotificationCenter.default.post(name: Self.didChange, object: nil)
     }

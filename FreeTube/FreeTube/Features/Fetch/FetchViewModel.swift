@@ -186,7 +186,7 @@ final class FetchViewModel {
                 self.log.notice("[FetchVM] probe task cancelled (stale)")
                 // Stale — don't overwrite the newer probe's state.
             } catch {
-                self.log.error("[FetchVM] probe failed surfacing error to UI: \(String(describing: error), privacy: .public)")
+                self.log.error("[FetchVM] probe failed surfacing error to UI: \(String(describing: error), privacy: .private)")
                 self.probeState = .failed(message: Self.userFacingMessage(for: error), url: url)
                 // Still record the URL so the user can re-try from recents without retyping.
                 self.recordRecent(url: url, media: nil)

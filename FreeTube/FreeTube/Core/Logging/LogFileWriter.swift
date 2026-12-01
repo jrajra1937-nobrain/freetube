@@ -122,7 +122,7 @@ final class LogFileWriter {
                 }
             }
         } catch {
-            log.error("failed to start file logging: \(String(describing: error), privacy: .public)")
+            log.error("failed to start file logging: \(String(describing: error), privacy: .private)")
             currentLogFileURL = nil
             fileHandle = nil
         }

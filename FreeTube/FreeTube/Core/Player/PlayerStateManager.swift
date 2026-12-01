@@ -128,7 +128,7 @@ final class PlayerStateManager {
     /// update for lock-screen artwork, and the standard observe/loadItem flow so errors and
     /// playback state still surface through the existing UI.
     func loadLocalFile(at fileURL: URL, title: String, source: String?, thumbnailURL: URL?) {
-        log.info("loadLocalFile path=\(fileURL.path, privacy: .public) title=\"\(title, privacy: .public)\"")
+        log.info("loadLocalFile")
         if isPlaying { pause() }
         if !player.items().isEmpty { player.removeAllItems() }
 
@@ -167,7 +167,7 @@ final class PlayerStateManager {
     }
 
     func load(_ video: Video, autoplay: Bool = true, skipRecommendations: Bool = false) {
-        log.info("load(\(video.id, privacy: .public)) autoplay=\(autoplay, privacy: .public) skipRecs=\(skipRecommendations, privacy: .public)")
+        log.info("load video autoplay=\(autoplay, privacy: .private) skipRecs=\(skipRecommendations, privacy: .private)")
         queueAcceptsRecommendations = !skipRecommendations
         // Pause and tear down anything currently playing. Otherwise we'd keep streaming audio from
         // the previous video while the new one's file is downloading — which is what the user kept
@@ -177,7 +177,7 @@ final class PlayerStateManager {
             pause()
         }
         if !player.items().isEmpty {
-            log.debug("load: clearing AVQueuePlayer items (\(self.player.items().count, privacy: .public) entries)")
+            log.debug("load: clearing AVQueuePlayer items (\(self.player.items().count, privacy: .private) entries)")
             player.removeAllItems()
         }
         currentVideo = video
@@ -255,23 +255,23 @@ final class PlayerStateManager {
     }
 
     func togglePlayPause() {
-        log.info("togglePlayPause() (isPlaying=\(self.isPlaying, privacy: .public))")
+        log.info("togglePlayPause() (isPlaying=\(self.isPlaying, privacy: .private))")
         isPlaying ? pause() : play()
     }
 
     func seek(to seconds: TimeInterval) {
-        log.info("seek(to: \(seconds, privacy: .public)s)")
+        log.info("seek(to: \(seconds, privacy: .private)s)")
         let time = CMTime(seconds: seconds, preferredTimescale: 600)
         player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
     func seekRelative(by delta: TimeInterval) {
-        log.info("seekRelative(by: \(delta, privacy: .public)s)")
+        log.info("seekRelative(by: \(delta, privacy: .private)s)")
         seek(to: max(0, min(elapsed + delta, duration)))
     }
 
     func playNext() {
-        log.info("playNext() — queue size=\(self.queue.items.count, privacy: .public) currentIndex=\(self.queue.currentIndex, privacy: .public)")
+        log.info("playNext() — queue size=\(self.queue.items.count, privacy: .private) currentIndex=\(self.queue.currentIndex, privacy: .private)")
         if let next = queue.advance() {
             load(next)
             return
@@ -283,10 +283,10 @@ final class PlayerStateManager {
         guard queueAcceptsRecommendations,
               queue.repeatMode == .off,
               let seed = queue.items.last else {
-            log.notice("playNext: queue at end, no recs refill (acceptsRecs=\(self.queueAcceptsRecommendations, privacy: .public), repeat=\(String(describing: self.queue.repeatMode), privacy: .public))")
+            log.notice("playNext: queue at end, no recs refill (acceptsRecs=\(self.queueAcceptsRecommendations, privacy: .private), repeat=\(String(describing: self.queue.repeatMode), privacy: .private))")
             return
         }
-        log.info("playNext: queue at end, refilling recs from seed=\(seed.id, privacy: .public)")
+        log.info("playNext: queue at end, refilling recs from seed=\(seed.id, privacy: .private)")
         Task { [weak self] in
             guard let self else { return }
             let countBefore = self.queue.items.count
@@ -302,7 +302,7 @@ final class PlayerStateManager {
     }
 
     func playPrevious() {
-        log.info("playPrevious() — queue size=\(self.queue.items.count, privacy: .public) currentIndex=\(self.queue.currentIndex, privacy: .public)")
+        log.info("playPrevious() — queue size=\(self.queue.items.count, privacy: .private) currentIndex=\(self.queue.currentIndex, privacy: .private)")
         guard let previous = queue.previous() else {
             log.notice("playPrevious: at start of queue, nothing to go back to")
             return
@@ -331,10 +331,10 @@ final class PlayerStateManager {
     /// surface a structured `NSError` otherwise).
     private func loadItem(_ item: AVPlayerItem) {
         let url = (item.asset as? AVURLAsset)?.url.path ?? "(non-URL asset)"
-        log.info("loadItem: removeAllItems + insert (asset=\(url, privacy: .public))")
+        log.info("loadItem: replacing current asset")
         player.removeAllItems()
         player.insert(item, after: nil)
-        log.debug("loadItem: queue size after insert=\(self.player.items().count, privacy: .public)")
+        log.debug("loadItem: queue size after insert=\(self.player.items().count, privacy: .private)")
         observe(item: item)
     }
 
@@ -349,10 +349,10 @@ final class PlayerStateManager {
                 case .unknown:
                     self.log.info("AVPlayerItem status: unknown")
                 case .readyToPlay:
-                    self.log.info("AVPlayerItem status: readyToPlay (duration=\(item.duration.seconds, privacy: .public)s)")
+                    self.log.info("AVPlayerItem status: readyToPlay (duration=\(item.duration.seconds, privacy: .private)s)")
                 case .failed:
                     let err = item.error as NSError?
-                    self.log.error("AVPlayerItem status: FAILED domain=\(err?.domain ?? "?", privacy: .public) code=\(err?.code ?? 0, privacy: .public) info=\(String(describing: err?.userInfo), privacy: .public)")
+                    self.log.error("AVPlayerItem status: FAILED domain=\(err?.domain ?? "?", privacy: .private) code=\(err?.code ?? 0, privacy: .private)")
                 @unknown default:
                     break
                 }
@@ -365,12 +365,12 @@ final class PlayerStateManager {
             queue: .main
         ) { [weak self, weak item] _ in
             guard let entry = item?.errorLog()?.events.last else { return }
-            self?.log.error("AVPlayerItem error-log: domain=\(entry.errorDomain, privacy: .public) code=\(entry.errorStatusCode, privacy: .public) comment=\(entry.errorComment ?? "", privacy: .public) URI=\(entry.uri ?? "", privacy: .public)")
+            self?.log.error("AVPlayerItem error-log: domain=\(entry.errorDomain, privacy: .private) code=\(entry.errorStatusCode, privacy: .private)")
         }
     }
 
     private func resolveAndPlay(video: Video, autoplay: Bool, skipRecommendations: Bool = false) async {
-        log.info("resolveAndPlay: start for \(video.id, privacy: .public)")
+        log.info("resolveAndPlay: starting")
         // Watch the manager's progress dictionary so the player UI can render a real-time progress
         // bar. Cancelled in `dismiss()` and replaced on each `load`.
         startProgressObservation(for: video.id)
@@ -390,14 +390,14 @@ final class PlayerStateManager {
                 quality: preferences.preferredQuality,
                 priority: .userInitiated
             )
-            log.info("resolveAndPlay: local file \(playbackURL.path, privacy: .public)")
+            log.info("resolveAndPlay: local file ready")
         } catch {
-            log.error("resolveAndPlay: download path FAILED for \(video.id, privacy: .public): \(String(describing: error), privacy: .public) — trying remote stream")
+            log.error("resolveAndPlay: local resolution failed (\(String(describing: error), privacy: .private)); trying remote stream")
             if let streamURL = await resolveStreamingURL(videoID: video.id, quality: preferences.preferredQuality) {
                 log.info("resolveAndPlay: using remote stream")
                 playbackURL = streamURL
             } else {
-                log.error("resolveAndPlay: streaming fallback also unavailable for \(video.id, privacy: .public)")
+                log.error("resolveAndPlay: streaming fallback unavailable")
                 loadState = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
                 stopProgressObservation()
                 return
@@ -409,7 +409,7 @@ final class PlayerStateManager {
         updateNowPlaying()
         if autoplay { play() }
         stopProgressObservation()
-        log.info("resolveAndPlay: finished happy-path for \(video.id, privacy: .public)")
+        log.info("resolveAndPlay: finished")
         // Fire-and-forget queue fill — uses YouTube's `/next` (WEB) endpoint, independent of the
         // resolver's `/player` (IOS) endpoint, so it can't interfere with playback that's already
         // running. Failures are logged but never surface to the user; queue stays as-is on error.
@@ -455,7 +455,7 @@ final class PlayerStateManager {
             return
         }
         guard let next = queue.upcomingItems(count: 1).first else { return }
-        log.info("prefetch: queuing \(next.id, privacy: .public) for background download")
+        log.info("prefetch: queuing next item for background download")
         Task { [preferredQuality = preferences.preferredQuality] in
             _ = try? await DownloadManager.shared.ensureDownloaded(
                 video: next,
@@ -483,7 +483,7 @@ final class PlayerStateManager {
     /// path prefix and the presence/absence of the `n=` cipher parameter — full URLs are sensitive
     /// (time-limited signed) and would leak into logs unredacted otherwise.
     private func logFormats(videoID: String, source: String, formats: [VideoFormat]) {
-        log.info("formats[\(source, privacy: .public)] id=\(videoID, privacy: .public) count=\(formats.count, privacy: .public)")
+        log.info("formats[\(source, privacy: .private)] id=\(videoID, privacy: .private) count=\(formats.count, privacy: .private)")
         for f in formats {
             let hasURL = f.url != nil
             let hasN: Bool = {
@@ -491,7 +491,7 @@ final class PlayerStateManager {
                 return q.contains("&n=") || q.hasPrefix("n=")
             }()
             let kind: String = f.containsBothTracks ? "muxed" : (f.isVideoOnly ? "videoOnly" : (f.isAudioOnly ? "audioOnly" : "?"))
-            log.info("  itag=\(f.id, privacy: .public) kind=\(kind, privacy: .public) h=\(f.height ?? -1, privacy: .public) mime=\(f.mimeType, privacy: .public) hasURL=\(hasURL, privacy: .public) hasN=\(hasN, privacy: .public)")
+            log.info("  itag=\(f.id, privacy: .private) kind=\(kind, privacy: .private) h=\(f.height ?? -1, privacy: .private) mime=\(f.mimeType, privacy: .private) hasURL=\(hasURL, privacy: .private) hasN=\(hasN, privacy: .private)")
         }
     }
 
@@ -521,9 +521,9 @@ final class PlayerStateManager {
             for rec in toAppend {
                 queue.append(rec)
             }
-            log.info("Queued \(toAppend.count, privacy: .public) recommendations for \(seed.id, privacy: .public)")
+            log.info("Queued \(toAppend.count, privacy: .private) recommendations for \(seed.id, privacy: .private)")
         } catch {
-            log.notice("Recommendation fetch failed for \(seed.id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.notice("Recommendation fetch failed for \(seed.id, privacy: .private): \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -570,7 +570,7 @@ final class PlayerStateManager {
             guard rate > 0 else { return }
             Task { @MainActor in
                 if abs(rate - self.preferences.playbackRate) > 0.001 {
-                    self.log.info("playbackRate changed → \(rate, privacy: .public) (persisting)")
+                    self.log.info("playbackRate changed → \(rate, privacy: .private) (persisting)")
                     self.preferences.playbackRate = rate
                 }
             }

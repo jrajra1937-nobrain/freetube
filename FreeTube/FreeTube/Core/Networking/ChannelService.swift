@@ -63,7 +63,7 @@ final class ChannelService: ChannelServicing {
                 data: [.browseId: id]
             )
         } catch {
-            log.error("ChannelInfosResponse failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("ChannelInfosResponse failed for \(id, privacy: .private): \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
 
@@ -132,7 +132,7 @@ final class ChannelService: ChannelServicing {
         do {
             continuation = try await response.getChannelContentContinuationThrowing(ChannelInfosResponse.Playlists.self, youtubeModel: client.model)
         } catch {
-            log.error("playlist continuation failed: \(String(describing: error), privacy: .public)")
+            log.error("playlist continuation failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         response.mergeListableChannelContentContinuation(continuation)
@@ -159,7 +159,7 @@ final class ChannelService: ChannelServicing {
         do {
             continuation = try await response.getChannelContentContinuationThrowing(T.self, youtubeModel: client.model)
         } catch {
-            log.error("\(String(describing: requestType), privacy: .public) continuation failed: \(String(describing: error), privacy: .public)")
+            log.error("\(String(describing: requestType), privacy: .private) continuation failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         response.mergeListableChannelContentContinuation(continuation)
@@ -311,7 +311,7 @@ final class ChannelService: ChannelServicing {
                 let updated = try await mutable.getChannelContentThrowing(forType: type, youtubeModel: client.model)
                 primary = SecondaryFetchResult(videoTab: extractVideoTab(from: updated, type: type), source: updated)
             } catch {
-                log.notice("fetchSecondaryTab(\(channelID, privacy: .public), \(String(describing: type), privacy: .public)) skipped: \(String(describing: error), privacy: .public)")
+                log.notice("fetchSecondaryTab(\(channelID, privacy: .private), \(String(describing: type), privacy: .private)) skipped: \(String(describing: error), privacy: .private)")
                 primary = SecondaryFetchResult(videoTab: ChannelTab(items: [], continuationToken: nil), source: response)
             }
         }
@@ -330,7 +330,7 @@ final class ChannelService: ChannelServicing {
                     return SecondaryFetchResult(videoTab: tab, source: primary.source)
                 }
             } catch {
-                log.error("[channel] fallback fetch failed for \(channelID, privacy: .public): \(String(describing: error), privacy: .public)")
+                log.error("[channel] fallback fetch failed for \(channelID, privacy: .private): \(String(describing: error), privacy: .private)")
             }
         }
         return primary
