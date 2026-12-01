@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 4431)
+Total output lines: 336
+
 # FreeTube
 
 A native SwiftUI YouTube client for iOS. Public browsing, AVPlayer playback, and local downloads are being prepared for a personal iPhone build. Google sign-in is disabled until an official OAuth/API flow is implemented and audited.
@@ -106,7 +109,7 @@ If you do not agree with these terms, do not install or use this software.
 
 ## Personal Edition development
 
-This checkout is being prepared for a personal iPhone build. The audited upstream baseline is `8fc6d3b7be9571e3ffcb179de3d1de2dfe7012e7`. GitHub Actions in `.github/workflows/ios-build.yml` selects Xcode 26.2 on `macos-26`, resolves the checked-in Swift package lockfile, builds simulator/device targets without signing, and packages an unsigned IPA plus logs. It runs on pushes to `dev/personal-edition` and can also be started manually. No successful build is claimed until the first run completes. The IPA must be signed by a legitimate sideloading tool before installation.
+This checkout is being prepared for a personal iPhone build. The audited upstream baseline is `8fc6d3b7be9571e3ffcb179de3d1de2dfe7012e7`. GitHub Actions run [46578937381](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46578937381) completed successfully on Xcode 26.2: package resolution, simulator build, iOS device ARM64 build, and unsigned IPA packaging all passed on commit `bc79ce09d14bc87626afaf971cc5cd5354079e2f`. The workflow skipped XCTest because this project has no app-owned test target. The uploaded IPA is unsigned and must be signed by a legitimate tool before installation; no iPhone installation or playback validation is claimed.
 
 The upstream embedded Google sign-in and cookie capture have been disabled. Account features require a reviewed official OAuth/API implementation. The playback pipeline no longer selects alternate player profiles or keeps formats marked as requiring missing proof-of-origin tokens. Read [the security review](docs/SECURITY.md) before considering account sign-in. Progress and evidence are tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -167,34 +170,7 @@ See `CLAUDE.md` § 6 for the exact mapping from YouTubeKit response types to ser
 | Layer | Library |
 |---|---|
 | UI | SwiftUI (`@Observable`, iOS 17+) |
-| YouTube API | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — cookie-based, no API key |
-| Stream extraction | [`kewlbear/YoutubeDL-iOS`](https://github.com/kewlbear/YoutubeDL-iOS) (yt-dlp via PythonKit) |
-| In-process ffmpeg | `FFmpegSupport` |
-| Playback | `AVFoundation` / `AVKit` (`AVQueuePlayer`, `AVPlayerViewController`, `AVPictureInPictureController`) |
-| Mini / expanded player | `LNPopupUI` |
-| Now-playing animation | `SwimplyPlayIndicator` |
-| Images | `Kingfisher` |
-| Persistence | `SwiftData` (`@Model` + `@ModelActor` writer for history/favorites/search) + file extended attributes for downloads metadata |
-| Secure storage | Keychain via `Security.framework` |
-| Logging | `os.Logger`, subsystem `com.leshko.freetube` (matches the app bundle id) |
-
----
-
-## Playback pipeline
-
-Playback first uses yt-dlp's default YouTube extraction policy and then the standard iOS player endpoint. Alternate client profiles are not used to avoid service access checks. Playback may fail for content the service does not provide to this client.
-
-```
-User taps a video
-        │
-        ▼
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 1: yt-dlp download → local mp4                         │
-│   PythonKit + yt-dlp                                        │
-│   Mux video+audio in Swift via FFmpegRunner (-c copy)       │
-│   Persists metadata to file xattrs (DownloadsStore)         │
-└─────────────────────────────────────────────────────────────┘
-        │   if no file is produced
+| YouTube API | [`b5i/YouTubeKit`](htt…431 tokens truncated…     │   if no file is produced
         ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ Standard iOS player endpoint                                │
@@ -333,3 +309,4 @@ Tests live in `FreeTubeTests/` mirroring the source structure. Run them before o
 ## License
 
 Personal-use / sideload distribution. No public re-distribution intended. See the **Disclaimer** at the top of this README for the full terms under which this software is provided.
+

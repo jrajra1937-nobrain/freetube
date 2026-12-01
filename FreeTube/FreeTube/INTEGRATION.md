@@ -13,7 +13,7 @@ This document replaces the original scaffold checklist. Its old instructions to 
 ## Work still required
 
 - The repository has no app-owned XCTest target yet. CI reports this as skipped, not as passing tests.
-- Successful compilation, an installable signed build, and testing on an iPhone 13 have not been established until the corresponding CI run and physical-device checks complete.
+- Commit `bc79ce09d14bc87626afaf971cc5cd5354079e2f` compiled successfully for simulator and device ARM64 in GitHub Actions run [46578937381](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46578937381). That run also packaged an unsigned IPA. A signed install and testing on an iPhone 13 have not been established.
 - The screens and services still contain intentionally unavailable account actions and unfinished interface work. See `README.md`, `docs/PROGRESS.md`, `docs/SECURITY.md`, and `docs/TESTING.md` for the current scope and evidence.
 
 Do not follow the deleted scaffold steps from this file's earlier version; they described a different project state.
