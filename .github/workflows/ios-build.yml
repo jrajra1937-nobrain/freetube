@@ -55,7 +55,7 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_tests }}
         run: |
           set -o pipefail
-          if grep -q 'product-type.unit-test' FreeTube/FreeTube.xcodeproj/project.pbxproj; then
+          if grep -q 'product-type.bundle.unit-test' FreeTube/FreeTube.xcodeproj/project.pbxproj; then
             xcodebuild test \
               -project FreeTube/FreeTube.xcodeproj \
               -scheme FreeTube \

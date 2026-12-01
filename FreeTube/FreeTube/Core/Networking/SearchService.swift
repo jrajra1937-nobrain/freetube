@@ -25,7 +25,7 @@ final class SearchService: SearchServicing {
     }
 
     func search(query: String, restricted: Bool) async throws -> SearchResult {
-        log.info("Search query=\(query, privacy: .public) restricted=\(restricted, privacy: .public)")
+        log.info("Search query=\(query, privacy: .private) restricted=\(restricted, privacy: .private)")
         do {
             if restricted {
                 let response = try await SearchResponse.Restricted.sendThrowingRequest(

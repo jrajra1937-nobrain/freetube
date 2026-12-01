@@ -176,7 +176,7 @@ final class FetchViewModel {
             self.log.info("[FetchVM] probe task body starting; calling infoService.probe")
             do {
                 let media = try await infoService.probe(url: url)
-                self.log.info("[FetchVM] infoService.probe returned with \(media.formats.count, privacy: .public) formats")
+                self.log.info("[FetchVM] infoService.probe returned with \(media.formats.count, privacy: .private) formats")
                 try Task.checkCancellation()
                 self.applyDefaults(for: media)
                 self.probeState = .loaded(media)

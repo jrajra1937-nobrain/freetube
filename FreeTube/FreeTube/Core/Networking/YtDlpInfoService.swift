@@ -44,11 +44,11 @@ final class YtDlpInfoService: Sendable {
                     return info
                 }()
                 let result = Self.convert(info: target, originalURL: url)
-                log.info("[probe] conversion done: title=\"\(result.title, privacy: .public)\" formats=\(result.formats.count, privacy: .public)")
+                log.info("[probe] conversion done: title=\"\(result.title, privacy: .private)\" formats=\(result.formats.count, privacy: .private)")
                 return result
             }
             let dur = Date().timeIntervalSince(startedAt)
-            log.info("[probe] OK in \(String(format: "%.1f", dur), privacy: .public)s — \(media.formats.count, privacy: .public) formats title=\"\(media.title, privacy: .public)\"")
+            log.info("[probe] OK in \(String(format: "%.1f", dur), privacy: .private)s — \(media.formats.count, privacy: .private) formats title=\"\(media.title, privacy: .private)\"")
             return media
         } catch {
             log.error("[probe] failed: \(String(describing: error), privacy: .private)")

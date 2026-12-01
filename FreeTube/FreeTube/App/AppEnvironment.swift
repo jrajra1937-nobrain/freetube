@@ -67,11 +67,11 @@ final class AppEnvironment {
             do {
                 let result = try JSEvaluator.evaluate(c.code)
                 if c.expected == "<should throw>" {
-                    log.error("[smoke] \(c.name, privacy: .public) FAILED: expected exception, got '\(result, privacy: .public)'")
+                    log.error("[smoke] \(c.name, privacy: .private) FAILED: expected exception, got '\(result, privacy: .private)'")
                 } else if result == c.expected {
-                    log.info("[smoke] \(c.name, privacy: .public) OK → '\(result, privacy: .public)'")
+                    log.info("[smoke] \(c.name, privacy: .private) OK → '\(result, privacy: .private)'")
                 } else {
-                    log.error("[smoke] \(c.name, privacy: .public) FAILED: got '\(result, privacy: .public)' expected '\(c.expected, privacy: .public)'")
+                    log.error("[smoke] \(c.name, privacy: .private) FAILED: got '\(result, privacy: .private)' expected '\(c.expected, privacy: .private)'")
                 }
             } catch {
                 if c.expected == "<should throw>" {

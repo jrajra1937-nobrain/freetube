@@ -61,7 +61,7 @@ final class SubscriptionRegistry {
         let inserted = ids.insert(channelID).inserted
         if inserted {
             persist()
-            log.info("[subs-reg] add \(channelID, privacy: .public) — total=\(self.ids.count, privacy: .public)")
+            log.info("[subs-reg] add \(channelID, privacy: .private) — total=\(self.ids.count, privacy: .private)")
         }
     }
 
@@ -69,7 +69,7 @@ final class SubscriptionRegistry {
     func remove(_ channelID: String) {
         guard ids.remove(channelID) != nil else { return }
         persist()
-        log.info("[subs-reg] remove \(channelID, privacy: .public) — total=\(self.ids.count, privacy: .public)")
+        log.info("[subs-reg] remove \(channelID, privacy: .private) — total=\(self.ids.count, privacy: .private)")
     }
 
     /// Wholesale replace with a fresh server-side snapshot. Called by
@@ -80,7 +80,7 @@ final class SubscriptionRegistry {
         guard new != ids else { return }
         ids = new
         persist()
-        log.info("[subs-reg] seeded \(new.count, privacy: .public) channels")
+        log.info("[subs-reg] seeded \(new.count, privacy: .private) channels")
     }
 
     func clear() {
@@ -99,7 +99,7 @@ final class SubscriptionRegistry {
             return
         }
         ids = Set(array)
-        log.info("[subs-reg] loaded \(self.ids.count, privacy: .public) channel IDs from defaults")
+        log.info("[subs-reg] loaded \(self.ids.count, privacy: .private) channel IDs from defaults")
     }
 
     private func persist() {

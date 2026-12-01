@@ -40,7 +40,7 @@ final class VideoService: VideoServicing {
     }
 
     func fetchInfo(id: String) async throws -> VideoInfo {
-        log.info("fetchInfo[IOS] start id=\(id, privacy: .public)")
+        log.info("fetchInfo[IOS] start id=\(id, privacy: .private)")
         // `VideoInfosResponse` requires a `visitorData` token. Bootstrap may not have completed yet
         // if the user taps a video immediately on launch; ensureVisitorData no-ops when one's already set.
         await client.ensureVisitorData()
@@ -50,7 +50,7 @@ final class VideoService: VideoServicing {
                 data: [.query: id]
             )
             let info = Self.videoInfo(from: response, id: id, recommended: [])
-            log.info("fetchInfo[IOS] ok id=\(id, privacy: .public) hls=\(info.streamingURL != nil, privacy: .public) formats=\(info.formats.count, privacy: .public)")
+            log.info("fetchInfo[IOS] ok id=\(id, privacy: .private) hls=\(info.streamingURL != nil, privacy: .private) formats=\(info.formats.count, privacy: .private)")
             return info
         } catch {
             log.error("fetchInfo[IOS] FAILED id=\(id, privacy: .private): \(String(describing: error), privacy: .private)")
@@ -60,7 +60,7 @@ final class VideoService: VideoServicing {
     }
 
     func fetchInfoWithFormats(id: String) async throws -> VideoInfoWithFormats {
-        log.info("Fetching video info+formats \(id, privacy: .public)")
+        log.info("Fetching video info+formats \(id, privacy: .private)")
         do {
             let response = try await VideoInfosWithDownloadFormatsResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -77,7 +77,7 @@ final class VideoService: VideoServicing {
     }
 
     func fetchMoreInfo(id: String) async throws -> VideoInfo {
-        log.info("Fetching more video info \(id, privacy: .public)")
+        log.info("Fetching more video info \(id, privacy: .private)")
         do {
             let response = try await MoreVideoInfosResponse.sendThrowingRequest(
                 youtubeModel: client.model,

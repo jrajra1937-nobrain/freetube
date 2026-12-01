@@ -100,7 +100,7 @@ final class ChannelVideosFallbackService: Sendable {
         }
         request.httpBody = body
 
-        log.info("[channel-fallback] POST browse kind=\(kind, privacy: .public) channelID=\(channelID, privacy: .public)")
+        log.info("[channel-fallback] POST browse kind=\(kind, privacy: .private) channelID=\(channelID, privacy: .private)")
 
         let (data, response): (Data, URLResponse)
         do {
@@ -109,7 +109,7 @@ final class ChannelVideosFallbackService: Sendable {
             throw YouTubeServiceError.network(error)
         }
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            log.error("[channel-fallback] HTTP \(http.statusCode, privacy: .public) kind=\(kind, privacy: .public) for \(channelID, privacy: .public)")
+            log.error("[channel-fallback] HTTP \(http.statusCode, privacy: .private) kind=\(kind, privacy: .private) for \(channelID, privacy: .private)")
             throw YouTubeServiceError.network(NSError(domain: "ChannelVideosFallback", code: http.statusCode))
         }
 
@@ -122,7 +122,7 @@ final class ChannelVideosFallbackService: Sendable {
         }
 
         let result = decode(root)
-        log.info("[channel-fallback] decoded kind=\(kind, privacy: .public) videos=\(result.videos.count, privacy: .public) hasContinuation=\(result.continuation != nil, privacy: .public)")
+        log.info("[channel-fallback] decoded kind=\(kind, privacy: .private) videos=\(result.videos.count, privacy: .private) hasContinuation=\(result.continuation != nil, privacy: .private)")
         return result
     }
 

@@ -55,7 +55,7 @@ final class ChannelService: ChannelServicing {
     }
 
     func fetchChannel(id: String) async throws -> ChannelDetails {
-        log.info("fetchChannel(\(id, privacy: .public))")
+        log.info("fetchChannel(\(id, privacy: .private))")
         let response: ChannelInfosResponse
         do {
             response = try await ChannelInfosResponse.sendThrowingRequest(
@@ -212,7 +212,7 @@ final class ChannelService: ChannelServicing {
         let registryHit = SubscriptionRegistry.containsBypassActor(id)
         let parsed = response.subscribeStatus ?? false
         let isSubscribed = registryHit || parsed
-        log.debug("[channel] mapChannel \(id, privacy: .public) — registry=\(registryHit, privacy: .public) parsed=\(parsed, privacy: .public) → isSubscribed=\(isSubscribed, privacy: .public)")
+        log.debug("[channel] mapChannel \(id, privacy: .private) — registry=\(registryHit, privacy: .private) parsed=\(parsed, privacy: .private) → isSubscribed=\(isSubscribed, privacy: .private)")
         return Channel(
             id: id,
             name: name,
@@ -235,7 +235,7 @@ final class ChannelService: ChannelServicing {
     /// — without this backfill every shorts row would show an empty channel name.
     private func extractVideoTab(from response: ChannelInfosResponse, type: ChannelInfosResponse.RequestTypes) -> ChannelTab<Video> {
         guard let content = response.channelContentStore[type] as? (any ListableChannelContent) else {
-            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .public) — store entry missing or not ListableChannelContent")
+            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .private) — store entry missing or not ListableChannelContent")
             return ChannelTab(items: [], continuationToken: nil)
         }
         let channelName = response.name ?? ""
@@ -264,7 +264,7 @@ final class ChannelService: ChannelServicing {
         // rolls out a new renderer that drops items silently — same class of bug as the
         // missing lockupViewModel fallback in Videos/Directs tabs).
         if content.items.count != videos.count {
-            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .public) — raw=\(content.items.count, privacy: .public) decoded=\(videos.count, privacy: .public) (some items dropped)")
+            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .private) — raw=\(content.items.count, privacy: .private) decoded=\(videos.count, privacy: .private) (some items dropped)")
         }
         let continuation = response.channelContentContinuationStore[type] ?? nil
         return ChannelTab(items: videos, continuationToken: continuation)
@@ -323,7 +323,7 @@ final class ChannelService: ChannelServicing {
         // the bug the most in practice; Directs has the same gap but live-stream channels are
         // rare enough that we leave it alone until the fix gets exercised here first.
         if type == .videos, primary.videoTab.items.isEmpty, let params = Self.fallbackTabParams[type] {
-            log.notice("[channel] YouTubeKit returned 0 videos for \(channelID, privacy: .public); trying ChannelVideosFallbackService")
+            log.notice("[channel] YouTubeKit returned 0 videos for \(channelID, privacy: .private); trying ChannelVideosFallbackService")
             do {
                 let tab = try await videosFallback.fetchVideos(channelID: channelID, params: params)
                 if !tab.items.isEmpty {

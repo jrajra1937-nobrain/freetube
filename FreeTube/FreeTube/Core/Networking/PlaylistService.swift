@@ -39,7 +39,7 @@ final class PlaylistService: PlaylistServicing {
     /// browse requests; we add it here if the caller passed the bare ID we get from search/channel
     /// listings.
     func fetchPlaylist(id: String) async throws -> PlaylistDetails {
-        log.info("Fetching playlist \(id, privacy: .public)")
+        log.info("Fetching playlist \(id, privacy: .private)")
         let browseID = id.hasPrefix("VL") ? id : "VL" + id
         let response: PlaylistInfosResponse
         do {
@@ -117,7 +117,7 @@ final class PlaylistService: PlaylistServicing {
     /// whether the video is already in each playlist. Backs the "Add to playlist" sheet so we
     /// can show checkmarks next to playlists that already contain the video.
     func fetchHostablePlaylists(videoID: String) async throws -> [PlaylistAvailability] {
-        log.info("[playlists] fetchHostable videoID=\(videoID, privacy: .public)")
+        log.info("[playlists] fetchHostable videoID=\(videoID, privacy: .private)")
         do {
             let response = try await AllPossibleHostPlaylistsResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -147,7 +147,7 @@ final class PlaylistService: PlaylistServicing {
     /// YouTubeKit's validator (`playlistIdWithoutVLPrefixValidator`) requires it.
     func add(videoID: String, to playlistID: String) async throws {
         let bareID = playlistID.hasPrefix("VL") ? String(playlistID.dropFirst(2)) : playlistID
-        log.info("[playlists] add videoID=\(videoID, privacy: .public) → playlistID=\(bareID, privacy: .public)")
+        log.info("[playlists] add videoID=\(videoID, privacy: .private) → playlistID=\(bareID, privacy: .private)")
         do {
             let response = try await AddVideoToPlaylistResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -177,7 +177,7 @@ final class PlaylistService: PlaylistServicing {
     /// but the iOS-app convention is a binary public/private toggle, so we stick with that.
     func create(title: String, isPrivate: Bool, seedVideoID: String?) async throws -> Playlist {
         let privacy = isPrivate ? "PRIVATE" : "PUBLIC"
-        log.info("[playlists] create title=\(title, privacy: .public) privacy=\(privacy, privacy: .public) seed=\(seedVideoID ?? "-", privacy: .public)")
+        log.info("[playlists] create title=\(title, privacy: .private) privacy=\(privacy, privacy: .private) seed=\(seedVideoID ?? "-", privacy: .private)")
         var data: [HeadersList.AddQueryInfo.ContentTypes: String] = [
             .query: title,
             .params: privacy

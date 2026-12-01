@@ -108,7 +108,7 @@ final class LogFileWriter {
             // before this on cold launch, and we want those early lines (SessionManager
             // bootstrap, audio session setup) in the file.
             lastEntryDate = Date(timeIntervalSinceNow: -60)
-            log.info("file logging started: \(url.lastPathComponent, privacy: .public)")
+            log.info("file logging started: \(url.lastPathComponent, privacy: .private)")
 
             flushTask = Task { [weak self] in
                 // First flush comes near-immediately so the user doesn't stare at a

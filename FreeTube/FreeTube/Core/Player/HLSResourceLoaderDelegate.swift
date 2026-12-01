@@ -122,10 +122,10 @@ final class HLSResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate {
                 return
             }
 
-            log.debug("HLS response status=\(http.statusCode, privacy: .public) bytes=\(data.count, privacy: .public)")
+            log.debug("HLS response status=\(http.statusCode, privacy: .private) bytes=\(data.count, privacy: .private)")
 
             if http.statusCode >= 400 {
-                log.error("HLS request failed with HTTP \(http.statusCode, privacy: .public)")
+                log.error("HLS request failed with HTTP \(http.statusCode, privacy: .private)")
                 loadingRequest.finishLoading(with: NSError(
                     domain: "HLSLoaderHTTP",
                     code: http.statusCode,

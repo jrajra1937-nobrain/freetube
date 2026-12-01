@@ -88,7 +88,7 @@ final class CommentService: CommentServicing {
     // MARK: - Author-side mutation
 
     func create(videoID: String, text: String) async throws -> Comment {
-        log.info("Create comment on \(videoID, privacy: .public)")
+        log.info("Create comment on \(videoID, privacy: .private)")
         throw YouTubeServiceError.notAuthenticated
     }
 

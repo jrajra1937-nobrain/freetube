@@ -114,7 +114,7 @@ final class DownloadsStore {
                 guard let self else { return }
                 self.entries = scanned
                 self.isScanning = false
-                self.log.debug("refresh: \(scanned.count, privacy: .public) entries from \(Self.downloadsDirectory().path, privacy: .public)")
+                self.log.debug("refresh: \(scanned.count, privacy: .private) entries from \(Self.downloadsDirectory().path, privacy: .private)")
             }
         }
     }
@@ -203,7 +203,7 @@ final class DownloadsStore {
     func delete(at fileURL: URL) {
         do {
             try FileManager.default.removeItem(at: fileURL)
-            log.info("deleted \(fileURL.lastPathComponent, privacy: .public)")
+            log.info("deleted \(fileURL.lastPathComponent, privacy: .private)")
         } catch {
             log.error("delete failed for \(fileURL.lastPathComponent, privacy: .private): \(String(describing: error), privacy: .private)")
         }
@@ -234,7 +234,7 @@ final class DownloadsStore {
         }
         guard !evict.isEmpty else { return }
         let urls = evict
-        log.info("cache eviction removing \(urls.count, privacy: .public) files to fit \(limitBytes, privacy: .public) B")
+        log.info("cache eviction removing \(urls.count, privacy: .private) files to fit \(limitBytes, privacy: .private) B")
         Task.detached(priority: .utility) {
             for url in urls {
                 try? FileManager.default.removeItem(at: url)

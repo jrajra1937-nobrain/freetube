@@ -149,7 +149,7 @@
 			name = FreeTubeTests;
 			productName = FreeTubeTests;
 			productReference = B74000012FB9BEE7009EE538 /* FreeTubeTests.xctest */;
-			productType = "com.apple.product-type.unit-test";
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
