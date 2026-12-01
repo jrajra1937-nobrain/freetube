@@ -2,20 +2,20 @@
 
 Updated: 2026-12-01
 
-## Overall: 35% (baseline CI is green; focused tests and privacy/design integration added, awaiting CI)
+## Overall: 40% (tests, simulator/device builds, and unsigned IPA verified in GitHub Actions; physical installation and full design integration remain)
 
-The user-specified weighted milestones are based on completed evidence. The design file is complete, with its accent color now applied in SwiftUI; full screen-by-screen integration is still in progress. Repository and security audits remain partial. GitHub Actions run `46580639818` passed on commit `16a50976b3c35f36b5050caee64b578e5dfb3210`, building simulator/device ARM64 targets and packaging an unsigned IPA. This turn adds an XCTest target and three focused resolver tests; the new CI result is pending. No signed iPhone installation or media validation is claimed.
+The weighted estimate is a progress marker, not a claim that the app is ready for installation. GitHub Actions run [#11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) passed on commit `e24ae4c2b7ad4caa2b667dafbba82cf5dcf18cd5`: all three playback-resolver tests passed, followed by Release builds for iOS Simulator and device ARM64 and unsigned IPA packaging. The app has not been signed, installed on an iPhone, or tested with real media on the user's iPhone 13.
 
 | Milestone | Weight | Status | Evidence |
 |---|---:|---|---|
 | Repository audit | 10% | In progress | Baseline, project, auth, player, persistence, packages, and workflow reviewed; runtime and supply-chain review remains |
-| Compilation | 15% | Complete | GitHub Actions run `46580639818` passed package resolution and Release simulator/device ARM64 builds on `macos-26` / Xcode 26.2 |
-| iPhone installation | 15% | Not started | No signed IPA or physical device access |
+| Compilation | 15% | Complete | GitHub Actions run #11 passed package resolution and Release simulator/device ARM64 builds on `macos-26` / Xcode 26.2 |
+| iPhone installation | 15% | Waiting on owner/device | No Apple signing credentials or iPhone available to this workspace; unsigned IPA only |
 | Player validation | 15% | Source only | AVFoundation components found; no iPhone runtime tests |
-| Authentication/security | 10% | In progress | Credential capture removed, private log fields redacted, unused Keychain package removed, and YouTubeKit revision pinned; broader source/runtime audit remains |
+| Authentication/security | 10% | In progress | Credential capture removed, private log fields redacted, unused background-task scaffold and Keychain package removed, and YouTubeKit revision pinned; broader source/runtime audit remains |
 | Design Figma | 10% | Complete | Connected Figma file contains 14 iPhone frames, editable color/layout variables, reusable components, and loading/empty/error/success states |
 | SwiftUI integration | 15% | In progress | Figma accent color applied; account-only controls explain their unavailable state; full layout integration remains |
-| Tests and delivery | 10% | In progress | Three mocked playback resolver tests added; simulator/device signing and installation remain |
+| Tests and delivery | 10% | In progress | Three mocked playback resolver tests pass; signing and installation remain |
 
 ## Completed this turn
 
@@ -28,14 +28,15 @@ The user-specified weighted milestones are based on completed evidence. The desi
 - Connected the Figma accent token to the iOS accent asset and channel action styling.
 - Wired video detail sharing and downloads; account-only actions and comment replies now explain why sign-in-dependent changes are unavailable.
 - Removed the unused KeychainAccess package, pinned YouTubeKit to its resolved revision, and redacted private identifiers, paths, and error detail from OSLog fields.
+- Removed the unused background-download coordinator, which scheduled empty processing tasks but never transferred completed files to the app's library. Downloads use the app process and do not resume after the app is terminated; background audio playback remains enabled.
+- Corrected the XCTest product type and Xcode scheme. CI run #11 now discovers and runs the tests.
 
 ## Outstanding
 
-- Complete source-level audit of dependencies, licensing, security, update behavior, and remaining log fields.
+- Finish the source-level audit of JavaScript bridge boundaries, HTTP redirects/header scope, package licensing and update policy.
 - Integrate the remaining Figma screen layouts and states into SwiftUI.
 - Expand XCTest coverage beyond the initial three resolver cases.
-- Resolve or remove the unused background-download scaffold; account-only writes need an officially supported sign-in flow.
-- Keep account features disabled until an official OAuth/API implementation is available and reviewed.
+- Account-only writes need an officially supported sign-in flow; keep them disabled until that design is available and reviewed.
 - Verify current official sideload, Windows ARM64 and Apple free-signing requirements before installation.
 - Validate media behavior on the actual iPhone 13.
 
@@ -60,14 +61,15 @@ The user-specified weighted milestones are based on completed evidence. The desi
 - `git clone`: completed.
 - Local `xcodebuild`: unavailable on this Windows workspace.
 - GitHub Actions run `46580639818`: passed package resolution, simulator Release build, device ARM64 Release build, and unsigned IPA packaging/upload on commit `16a50976b3c35f36b5050caee64b578e5dfb3210`.
-- Current branch adds three mocked XCTest cases; their first CI execution is pending.
+- GitHub Actions run #11 (`46589740390`) passed: 3 XCTest cases, iOS Simulator Release build, device ARM64 Release build, and unsigned IPA upload.
 - The earlier run `44776450632` failed in `SettingsScreen.swift` on the Diagnostics `Section` initializer; the issue was fixed in `bc79ce0` and the succeeding run passed.
+- Run #11 reports compiler warnings in existing concurrency isolation, deprecated API and third-party C headers; builds pass under the project Swift 5 setting, but warnings remain for a later Swift 6 cleanup.
 - `git diff --check`: passed for the implementation commit.
 - TLS verification bypass removed from yt-dlp calls; the embedded runtime's trusted CA behavior remains unverified on an iPhone.
 - Source-level scan confirms the custom `formats=missing_pot`, alternate TV player, and direct YouTubeKit fallback symbols are absent from Swift code.
 
 ## User actions eventually needed
 
-- Download the unsigned IPA from GitHub Actions run `46578937381` if needed; it must be signed legitimately before installation.
+- Download the unsigned IPA from [GitHub Actions run #11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) if needed; it must be signed legitimately before installation.
 - Perform Apple account sign-in, sideload authorization, and physical iPhone validation.
 

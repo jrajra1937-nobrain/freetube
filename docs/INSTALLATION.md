@@ -2,7 +2,7 @@
 
 ## Current status
 
-No signed IPA or device installation has been produced. The CI workflow produces an **unsigned** IPA; it is not installable until AltServer/AltStore (or another legitimate signer) signs it for the user's Apple account/device.
+GitHub Actions run #11 now produces a verified unsigned IPA artifact, but no signed IPA or device installation has been produced. The CI workflow produces an **unsigned** IPA; it is not installable until AltServer/AltStore (or another legitimate signer) signs it for the user's Apple account/device.
 
 Verified 2026-12-01 against AltStore's current announcement and Windows guide: AltServer 1.8 added official Windows on ARM support. The guide still requires iTunes and iCloud components downloaded directly from Apple (not Microsoft Store) and device trust/Wi-Fi sync. The exact Apple driver and device-detection behavior on this Snapdragon laptop remains to be checked during installation. Apple's free Personal Team allows up to 10 App IDs and 3 devices, with registrations and provisioning profiles expiring after 7 days; a free-signed app needs renewal/reinstallation at least weekly.
 

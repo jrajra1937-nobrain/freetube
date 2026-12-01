@@ -46,11 +46,11 @@ These come first. Violating them breaks the project.
 | Playback | `AVFoundation` / `AVKit` (`AVQueuePlayer`, `AVPlayerViewController`, `AVPictureInPictureController`) |
 | Mini / expanded player | `LNPopupUI` |
 | Now-playing indicator | `SwimplyPlayIndicator` |
-| Login web view | `WebKit` (`WKWebView`, `WKHTTPCookieStore` against ephemeral `.nonPersistent()` data store) |
+| Sign-in | Disabled; no password entry or cookie capture |
 | Images | `Kingfisher` |
 | Secure storage | `Security` (raw Keychain via `KeychainHelper`) |
 | Persistence | `SwiftData` (`@Model`); `UserDefaults` for simple flags via `UserPreferences` |
-| Background work | `BackgroundTasks` framework + `URLSession` background config (`BackgroundDownloadCoordinator`) |
+| Background work | Background audio playback only; downloads currently run while the app is active |
 | Logging | `os.Logger` with subsystem `com.leshko.freetube` |
 | JavaScript runtime | `JavaScriptCore` (`JSContext`) — solves YouTube's N/SIG cipher challenges in-process by faking the `deno` runtime to yt-dlp; see §15.11 |
 
@@ -73,8 +73,7 @@ FreeTube/
 │   ├── Player/            # PlayerStateManager, PlaybackResolver, QueueManager,
 │   │                      # AudioSessionConfigurator, NowPlayingCenter,
 │   │                      # RemoteCommandCenter, StreamURLCache, HLSResourceLoaderDelegate
-│   ├── Download/          # DownloadManager (yt-dlp orchestration),
-│   │                      # BackgroundDownloadCoordinator, DownloadTask
+│   ├── Download/          # DownloadManager (yt-dlp orchestration), DownloadTask
 │   ├── JavaScript/        # JSEvaluator (JSContext wrapper), PythonJSBridge
 │   │                      # (yt-dlp ↔ JSCore glue), FreeTubeYtDlp (forked
 │   │                      # entry point that splices the bridge), EJSResources
@@ -279,8 +278,8 @@ enum PlaybackSource {
 
 ### Background URL session
 
-- `BackgroundDownloadCoordinator` configures `URLSession(.background(withIdentifier:))` so user-initiated direct-URL downloads (tier 2 strategy 1/2) survive backgrounding.
-- `BGProcessingTaskRequest` is registered for resuming downloads at next launch.
+- Downloads do not currently use a background URL session and do not resume after the app is closed.
+- The unused background-download scheduler was removed; background audio playback remains enabled.
 
 ### Cache limit
 

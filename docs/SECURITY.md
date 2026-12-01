@@ -15,7 +15,7 @@ The Google sign-in flow and cookie-capture sources have been removed. The app re
 
 ## Official OAuth feasibility
 
-Official Google OAuth is technically feasible for a native iOS app using a supported system-browser/native sign-in flow and the YouTube Data API for the endpoints that API actually exposes. Google explicitly says OAuth authorization must not be opened in an embedded user-agent such as `WKWebView`; its recommended route is a native OAuth library/system browser. The current WKWebView credential-and-cookie capture is therefore not an acceptable design for an official Google OAuth flow, even though this app currently captures cookies rather than OAuth tokens.
+Official Google OAuth is technically feasible for a native iOS app using a supported system-browser/native sign-in flow and the YouTube Data API for the endpoints that API actually exposes. Google explicitly says OAuth authorization must not be opened in an embedded user-agent such as `WKWebView`; its recommended route is a native OAuth library/system browser. The upstream WKWebView credential-and-cookie flow is not an acceptable design for official Google OAuth. That upstream flow has been removed from this personal edition.
 
 OAuth plus YouTube Data API is not a drop-in replacement for YouTubeKit: it needs a registered Google Cloud project, OAuth client configuration, user consent, scopes, and API quota. Google's published default quota is finite and search has its own 100-call/day allocation; a personal app can stay within free quota, but that is still a usage limit. Official endpoints can cover some account resources and writes, but do not provide arbitrary AVPlayer stream URLs, personalized home parity, or full watch-history parity. Avoid claiming that OAuth alone makes all current features work.
 
@@ -37,15 +37,15 @@ References:
 - Removed alternate TVHTML5/embed player profiles, `formats=missing_pot`, and direct URL fallback code that the upstream comments explicitly described as exempt from Proof-of-Origin checks. Playback now fails when the standard extraction/player paths do not provide media.
 - Sign-out clears in-memory authentication even when Keychain deletion fails and reports a generic error to the user.
 
-These are source changes and have not yet been compiled or runtime-tested.
+The source changes compile in the current GitHub Actions simulator and device builds. The resolver tests pass, but security behavior and playback still need validation on an actual iPhone; a successful compile is not runtime or penetration-test evidence.
 
 ## Risks and required work
 
-1. Embedded Google password entry/cookie extraction may conflict with Google-supported sign-in expectations and puts high-value session tokens inside an unofficial client. Official OAuth should be evaluated; YouTube Data API OAuth requires a registered client and user consent and does not by itself replace YouTubeKit's private web endpoints or guarantee feature parity.
+1. The removed upstream Google password entry/cookie extraction conflicted with supported sign-in expectations and could expose high-value session tokens. Official OAuth should be evaluated; YouTube Data API OAuth requires a registered client and user consent and does not by itself replace YouTubeKit's private web endpoints or guarantee feature parity.
 2. Complete review of Keychain accessibility class, device-only protection, access group, and sign-out failure recovery. If Keychain deletion fails, the in-memory app is signed out; the next launch does not apply any legacy cookie, but the stale Keychain item may remain.
 3. Inspect JavaScriptCore bridge inputs and bundled yt-dlp scripts for untrusted-source execution boundaries; do not execute user-provided JavaScript.
 4. Audit HTTP clients for cookie/header scope, redirects, TLS handling, URL redaction and cross-host leakage.
-5. Continue reviewing `os.Logger` interpolation throughout the repository; some existing call sites still include video IDs, titles, local paths, or error descriptions and need privacy minimization.
+5. Continue reviewing `os.Logger` call sites; user-derived identifiers, titles, paths and errors now use private interpolation, but a full log review remains.
 6. Verify legacy Keychain cleanup and account-state clearing on a physical iPhone.
 7. Review downloads and embedded third-party packages, licensing, update cadence, and supply-chain risk.
 

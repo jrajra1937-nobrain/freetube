@@ -93,9 +93,9 @@ If you do not agree with these terms, do not install or use this software.
 | Subscriptions / Library / History | Source present; account access disabled |
 | Channel screen / Playlist screen | Source present; account actions may be unavailable |
 | Like / dislike / save-to-playlist | Source present; account access disabled |
-| Comments | Source present; some write operations are unfinished |
+| Comments | Read-only; writes require an unavailable sign-in flow |
 | Background audio / lock-screen / AirPlay / PiP | Source present; requires device validation |
-| Downloads | yt-dlp default access policy; availability depends on content and service |
+| Downloads | yt-dlp default access policy; transfers do not resume after app termination |
 | HLS / progressive playback | Standard iOS player endpoint only; access failures are not bypassed |
 | "Link" tab — yt-dlp media resolver | Source present; site/content access remains conditional |
 | Localization: en / es / ru / fr / de | Source catalog present; full UI verification pending |
@@ -106,7 +106,7 @@ If you do not agree with these terms, do not install or use this software.
 
 ## Personal Edition development
 
-This checkout is being prepared for a personal iPhone build. The audited upstream baseline is `8fc6d3b7be9571e3ffcb179de3d1de2dfe7012e7`. GitHub Actions run [46578937381](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46578937381) completed successfully on Xcode 26.2: package resolution, simulator build, iOS device ARM64 build, and unsigned IPA packaging all passed on commit `bc79ce09d14bc87626afaf971cc5cd5354079e2f`. The workflow skipped XCTest because this project has no app-owned test target. The uploaded IPA is unsigned and must be signed by a legitimate tool before installation; no iPhone installation or playback validation is claimed.
+This checkout is a personal iPhone build in progress. GitHub Actions run [#11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) passed on Xcode 26.2: all three playback-resolver XCTest cases, Release simulator and device ARM64 builds, and unsigned IPA packaging. The IPA is not signed and must be signed by a legitimate tool before installation; no iPhone installation or playback validation is claimed.
 
 The upstream embedded Google sign-in and cookie capture have been disabled. Account features require a reviewed official OAuth/API implementation. The playback pipeline no longer selects alternate player profiles or keeps formats marked as requiring missing proof-of-origin tokens. Read [the security review](docs/SECURITY.md) before considering account sign-in. Progress and evidence are tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -119,7 +119,7 @@ The upstream embedded Google sign-in and cookie capture have been disabled. Acco
 
 ## Requirements
 
-- Xcode 15 or later
+- Xcode 26.2 or later for the current project/workflow; earlier versions are not verified
 - iOS 17.0 or later (real device recommended — Python / yt-dlp work, but Simulator can be flaky for ffmpeg-heavy paths)
 - A Google account is not required for public content. Account features remain unavailable while sign-in is disabled.
 

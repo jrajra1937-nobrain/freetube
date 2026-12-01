@@ -18,7 +18,7 @@ The project uses an Xcode filesystem-synchronized group for `FreeTube/FreeTube`,
 - `Core/Auth/`: legacy session cleanup, authentication state, subscription cache.
 - `Core/Networking/`: YouTubeKit client and service wrappers/mappers.
 - `Core/Player/`: queue, AVPlayer lifecycle, HLS resource loading, lock-screen commands, audio session.
-- `Core/Download/`: yt-dlp, FFmpeg, URL downloads and background task scaffolding.
+- `Core/Download/`: yt-dlp, FFmpeg, URL downloads; transfers use the app process and have no background-session resume.
 - `Core/Persistence/`: SwiftData models and extended-attribute download metadata.
 - `Core/JavaScript/`: JavaScriptCore bridge and bundled JS resources.
 - `Features/`: SwiftUI screens and observable view models.
@@ -35,12 +35,12 @@ No `.github/workflows` or XCTest target existed in the audited upstream tree. Th
 - SwiftUI screens exist for home, search/suggestions, subscriptions, account/library/history, channels, playlists, video details/comments, downloads/link fetching, and settings. Account sign-in is not implemented in the Personal Edition.
 - `AVQueuePlayer`, `AVPlayerViewController`, audio session, Now Playing metadata, remote command center, and a playback resolver are implemented in source. Hardware PiP, lock-screen playback, Bluetooth/AirPlay behavior, and interruptions still require device validation.
 - Embedded credential entry and cookie capture were removed from the Personal Edition. Session bootstrap clears any legacy cookie item; sign-in is unavailable.
-- SwiftData persistence models and background-download coordination are present.
+- SwiftData persistence models are present. Background audio is enabled; download restoration after app termination is not implemented.
 - French entries exist in the string catalog.
 
 ## Gaps and discrepancies found
 
-The README status table must not be read as proof of complete functionality. Account-only operations remain unavailable because the Personal Edition has no supported sign-in flow: comment writes, online playlist changes, subscriptions, and likes are not implemented. Their UI now explains this instead of sending requests that cannot succeed. Video detail download and sharing actions are wired. Trending intentionally uses the public home feed as its fallback. Background download restoration is still an unimplemented scaffold and must not be described as supported.
+The README status table must not be read as proof of complete functionality. Account-only operations remain unavailable because the Personal Edition has no supported sign-in flow: comment writes, online playlist changes, subscriptions, and likes are not implemented. Their UI now explains this instead of sending requests that cannot succeed. Video detail download and sharing actions are wired. Trending intentionally uses the public home feed as its fallback. Downloads do not use a background URL session and do not resume after app termination.
 
 The `INTEGRATION.md` setup steps about adding folders and SPM packages are stale relative to the current project: the folders are already in a synchronized group and package references/pins are already in `project.pbxproj` and `Package.resolved`.
 
