@@ -16,6 +16,9 @@
         <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B74000032FB9BEE7009EE538" BuildableName="FreeTubeTests.xctest" BlueprintName="FreeTubeTests" ReferencedContainer="container:FreeTube.xcodeproj" />
       </TestableReference>
     </Testables>
+    <MacroExpansion>
+      <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AC591D222FB9BEE5009EE538" BuildableName="FreeTube.app" BlueprintName="FreeTube" ReferencedContainer="container:FreeTube.xcodeproj" />
+    </MacroExpansion>
   </TestAction>
   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useDocumentVersions="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
     <BuildableProductRunnable runnableDebuggingMode="0">
