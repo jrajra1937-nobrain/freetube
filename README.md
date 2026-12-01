@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 4431)
-Total output lines: 336
-
 # FreeTube
 
 A native SwiftUI YouTube client for iOS. Public browsing, AVPlayer playback, and local downloads are being prepared for a personal iPhone build. Google sign-in is disabled until an official OAuth/API flow is implemented and audited.
@@ -170,7 +167,34 @@ See `CLAUDE.md` § 6 for the exact mapping from YouTubeKit response types to ser
 | Layer | Library |
 |---|---|
 | UI | SwiftUI (`@Observable`, iOS 17+) |
-| YouTube API | [`b5i/YouTubeKit`](htt…431 tokens truncated…     │   if no file is produced
+| YouTube API | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — cookie-based, no API key |
+| Stream extraction | [`kewlbear/YoutubeDL-iOS`](https://github.com/kewlbear/YoutubeDL-iOS) (yt-dlp via PythonKit) |
+| In-process ffmpeg | `FFmpegSupport` |
+| Playback | `AVFoundation` / `AVKit` (`AVQueuePlayer`, `AVPlayerViewController`, `AVPictureInPictureController`) |
+| Mini / expanded player | `LNPopupUI` |
+| Now-playing animation | `SwimplyPlayIndicator` |
+| Images | `Kingfisher` |
+| Persistence | `SwiftData` (`@Model` + `@ModelActor` writer for history/favorites/search) + file extended attributes for downloads metadata |
+| Secure storage | Keychain via `Security.framework` |
+| Logging | `os.Logger`, subsystem `com.leshko.freetube` (matches the app bundle id) |
+
+---
+
+## Playback pipeline
+
+Playback first uses yt-dlp's default YouTube extraction policy and then the standard iOS player endpoint. Alternate client profiles are not used to avoid service access checks. Playback may fail for content the service does not provide to this client.
+
+```
+User taps a video
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Tier 1: yt-dlp download → local mp4                         │
+│   PythonKit + yt-dlp                                        │
+│   Mux video+audio in Swift via FFmpegRunner (-c copy)       │
+│   Persists metadata to file xattrs (DownloadsStore)         │
+└─────────────────────────────────────────────────────────────┘
+        │   if no file is produced
         ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ Standard iOS player endpoint                                │
@@ -309,4 +333,3 @@ Tests live in `FreeTubeTests/` mirroring the source structure. Run them before o
 ## License
 
 Personal-use / sideload distribution. No public re-distribution intended. See the **Disclaimer** at the top of this README for the full terms under which this software is provided.
-
