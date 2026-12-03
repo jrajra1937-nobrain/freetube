@@ -37,6 +37,14 @@ struct SettingsScreen: View {
                     Text("Videos download to your device before playback. Lower qualities save space and download faster.")
                 }
 
+                Section("Appearance") {
+                    Picker("Color scheme", selection: Bindable(model).appearanceMode) {
+                        ForEach(AppearanceMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                }
+
                 Section("Search") {
                     Toggle("Restricted search mode", isOn: Bindable(model).restrictedSearchMode)
                 }

@@ -28,7 +28,7 @@ The mockups use Inter for legible Figma previews. Use the native SF Pro system f
 
 ## UI decisions
 
-- Dark mode is the primary presentation; light mode remains a later implementation requirement.
+- Dark mode is the primary presentation; the settings screen now offers system, light, and dark appearance.
 - Native tab bar, compact thumbnail-led feed, short metadata rows, and a persistent mini-player.
 - Player screen treats streaming availability as conditional and does not imply that every video can be played.
 - Login screen explains that sign-in is unavailable until an official OAuth flow is implemented.
@@ -36,4 +36,4 @@ The mockups use Inter for legible Figma previews. Use the native SF Pro system f
 
 ## Integration status
 
-The Figma deliverable is complete for the initial screen set, tokens, reusable components, and four required content states. SwiftUI integration has not started because the requested first upstream compile has not been run. The Figma components are intentionally independent of the current SwiftUI source so the baseline build remains the next gate.
+Initial SwiftUI integration is in place: the accent token is applied, video detail actions are wired, unavailable account-only actions explain their state, and the appearance setting controls the app color scheme. The repository has passed CI tests and simulator/device builds. The remaining Figma screen layouts and component states still need implementation and visual review; more design-context reads are currently limited by the connected Figma plan.

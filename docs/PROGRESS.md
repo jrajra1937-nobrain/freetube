@@ -14,7 +14,7 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 | Player validation | 15% | Source only | AVFoundation components found; no iPhone runtime tests |
 | Authentication/security | 10% | In progress | Credential capture removed, private log fields redacted, unused background-task scaffold and Keychain package removed, and YouTubeKit revision pinned; broader source/runtime audit remains |
 | Design Figma | 10% | Complete | Connected Figma file contains 14 iPhone frames, editable color/layout variables, reusable components, and loading/empty/error/success states |
-| SwiftUI integration | 15% | In progress | Figma accent color applied; account-only controls explain their unavailable state; full layout integration remains |
+| SwiftUI integration | 15% | In progress | Accent color, unavailable account-action states, video detail actions, and system/light/dark appearance are wired; full layout integration remains |
 | Tests and delivery | 10% | In progress | Three mocked playback resolver tests pass; signing and installation remain |
 
 ## Completed this turn
@@ -30,6 +30,7 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 - Removed the unused KeychainAccess package, pinned YouTubeKit to its resolved revision, and redacted private identifiers, paths, and error detail from OSLog fields.
 - Removed the unused background-download coordinator, which scheduled empty processing tasks but never transferred completed files to the app's library. Downloads use the app process and do not resume after the app is terminated; background audio playback remains enabled.
 - Corrected the XCTest product type and Xcode scheme. CI run #11 now discovers and runs the tests.
+- Added the Figma settings appearance control and connected it to the app-wide color scheme.
 
 ## Outstanding
 
@@ -44,6 +45,11 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 
 - `.github/workflows/ios-build.yml`
 - `AGENTS.md`
+- `FreeTube/FreeTubeTests/PlaybackResolverTests.swift`
+- `FreeTube/FreeTube.xcodeproj/project.pbxproj` and shared scheme
+- `FreeTube/FreeTube/App/RootView.swift`
+- `FreeTube/FreeTube/Features/Settings/SettingsScreen.swift`
+- `FreeTube/FreeTube/Core/Models/UserPreferences.swift`
 - `FreeTube/FreeTube/Features/Settings/SettingsScreen.swift`
 - `FreeTube/FreeTube/INTEGRATION.md`
 - `docs/ARCHITECTURE.md`
