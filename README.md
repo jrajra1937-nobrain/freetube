@@ -147,7 +147,7 @@ SwiftUI Views
    ↓ async / await
 Services (Core/Networking/*)        ←  one Service per YouTubeKit response family
    ↓
-YouTubeKitClient (cookies + visitor data)  +  DownloadManager (yt-dlp + ffmpeg)
+YouTubeKitClient (anonymous visitor state; no persisted account cookies) + DownloadManager (yt-dlp + ffmpeg)
    ↓
 b5i/YouTubeKit  +  kewlbear/YoutubeDL-iOS  +  FFmpegSupport
 ```
@@ -167,7 +167,7 @@ See `CLAUDE.md` § 6 for the exact mapping from YouTubeKit response types to ser
 | Layer | Library |
 |---|---|
 | UI | SwiftUI (`@Observable`, iOS 17+) |
-| YouTube API | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — cookie-based, no API key |
+| YouTube client | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — used anonymously in this Personal Edition |
 | Stream extraction | [`kewlbear/YoutubeDL-iOS`](https://github.com/kewlbear/YoutubeDL-iOS) (yt-dlp via PythonKit) |
 | In-process ffmpeg | `FFmpegSupport` |
 | Playback | `AVFoundation` / `AVKit` (`AVQueuePlayer`, `AVPlayerViewController`, `AVPictureInPictureController`) |
@@ -244,13 +244,12 @@ Use `removeAllItems()` + `insert(_:after:)`. The `loadItem` helper does this cor
 
 ## Authentication
 
-1. `LoginScreen` shows a `WKWebView` against `accounts.google.com` using an **ephemeral** `WKWebsiteDataStore`.
-2. After redirect to `youtube.com`, the cookies are read, de-duplicated (prefer `.youtube.com` scope), serialized to a Cookie-header string, and stored in Keychain.
-3. `SessionManager.bootstrap()` reloads them at every app launch.
-4. Required cookies: `SAPISID`, `__Secure-3PAPISID`, `LOGIN_INFO`, `SID`, `HSID`, `SSID`, `APISID`. All must be present for `.loggedIn`.
-5. On expiry / 401: Keychain is wiped, `AuthState.loggedOut` is set, root routes to Login.
-
-Cookies typically last 1-2 weeks of inactivity. There is no refresh mechanism — YouTube doesn't expose one for cookie-based clients.
+This Personal Edition does not provide account sign-in. The former embedded Google login and
+cookie-capture flow was removed. Startup and session reset attempt to delete the legacy Keychain
+item, clear YouTubeKit's in-memory cookie state, and continue anonymously. App-owned channel
+fallback, HLS, and direct-download URL sessions disable automatic cookie handling. Account-only
+operations remain unavailable; public content depends on what the service returns. See
+[`docs/SECURITY.md`](docs/SECURITY.md) for the source audit and remaining risks.
 
 ---
 

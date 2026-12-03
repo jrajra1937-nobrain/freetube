@@ -20,11 +20,11 @@ This file gives Claude Code the context, constraints, and conventions it must fo
 
 These come first. Violating them breaks the project.
 
-1. **No Google Cloud YouTube Data API.** All YouTube interaction goes through `b5i/YouTubeKit` (cookie-based, no API key). Never suggest `GoogleAPIClientForREST`, `YTPlayerView`, IFrame embeds, or `https://www.googleapis.com/youtube/v3/...`.
+1. **Personal Edition account sign-in is disabled.** Public YouTube requests use `b5i/YouTubeKit` anonymously. Never add password entry, embedded cookie capture, cookie replay, or API-key-based YouTube access.
 2. **No `dimitris-c/AudioStreaming`.** It is for raw audio streams (Icecast/Shoutcast). YouTube serves HLS/DASH. Playback uses `AVPlayer` only.
 3. **No App Store assumptions.** Do not add capabilities, entitlements, or workarounds aimed at App Store review (e.g. avoiding `WKWebView` cookie reads, hiding download functionality). Sideload-honest behavior is expected.
 4. **No telemetry, analytics, or remote logging by default.** Logs go to `os.Logger` only. Never add SDKs that beacon out.
-5. **Cookies are sensitive.** Always store in Keychain via `KeychainHelper`. Never write them to disk, `UserDefaults`, plist, or logs. Never print cookie values.
+5. **No account cookies in this build.** The Keychain helper only deletes the legacy cookie item. Do not read, capture, persist, log, or attach account cookies. Never print credential values.
 6. **Signed stream URLs are sensitive and time-limited.** Never persist them. In-memory cache only (`StreamURLCache`), 30-minute TTL max.
 7. **MVVM with service layer is mandatory.** Views do not import `YouTubeKit` or `YoutubeDL`. ViewModels do not perform networking directly — they call services in `Core/Networking/`.
 8. **SwiftUI only for UI.** No UIKit `UIViewController` subclasses except where bridging is unavoidable (`AVPlayerViewController`, `WKWebView`, `AVPictureInPictureController`). Wrap those in `UIViewControllerRepresentable` / `UIViewRepresentable`.
@@ -68,8 +68,7 @@ FreeTube/
 ├── FreeTubeApp.swift
 ├── Core/
 │   ├── Networking/        # YouTubeKit wrappers, one Service per response family
-│   ├── Auth/              # CookieStore, KeychainHelper, LoginCoordinator,
-│   │                      # SessionManager, SubscriptionRegistry, AuthState
+│   ├── Auth/              # Legacy-cookie cleanup, SessionManager, SubscriptionRegistry, AuthState
 │   ├── Player/            # PlayerStateManager, PlaybackResolver, QueueManager,
 │   │                      # AudioSessionConfigurator, NowPlayingCenter,
 │   │                      # RemoteCommandCenter, StreamURLCache, HLSResourceLoaderDelegate
@@ -91,7 +90,6 @@ FreeTube/
 │   ├── Playlist/          # PlaylistScreen + ViewModel
 │   ├── VideoDetail/       # VideoDetailScreen, CommentsSection, SaveToPlaylistSheet, ViewModels
 │   ├── Account/           # AccountScreen + ViewModel
-│   ├── Login/             # LoginScreen, LoginWebView
 │   ├── Downloads/         # DownloadsScreen + ViewModel
 │   └── Settings/          # SettingsScreen + ViewModel
 ├── UI/
@@ -135,7 +133,7 @@ Every YouTubeKit response type gets exactly one service method. Do not call `You
 | `AutoCompletionResponse` | `SearchService.autocomplete(query:)` |
 | `ChannelInfosResponse` (+Videos/Shorts/Directs/Playlists +Continuations) | `ChannelService.fetchChannel(id:)` / `fetchVideos()` / `fetchShorts()` / `fetchDirects()` / `fetchPlaylists()` |
 | `PlaylistInfosResponse` (+Continuation) | `PlaylistService.fetchPlaylist(id:)` / `fetchMore()` |
-| `VideoInfosResponse` | `VideoService.fetchInfo(id:)` (iOS client) — **also `VideoService.fetchInfoViaTVHTML5(id:)`** (TVHTML5_SIMPLY_EMBEDDED_PLAYER context for PoT-resistant URLs) |
+| `VideoInfosResponse` | `VideoService.fetchInfo(id:)` (standard iOS client) |
 | `VideoInfosWithDownloadFormatsResponse` | `VideoService.fetchInfoWithFormats(id:)` |
 | `MoreVideoInfosResponse` | `VideoService.fetchMoreInfo(id:)` |
 | `AccountInfosResponse` | `AccountService.fetchAccountInfo()` |
@@ -158,53 +156,13 @@ If a feature seems to need data without a clear mapping above, stop and ask befo
 
 ---
 
-## 7. Playback pipeline (critical)
+## 7. Playback and download behavior
 
-This is what the codebase actually does today, not the original v1 design. The flow has three independent tiers — playback starts from whichever tier first succeeds.
-
-### Tier 1 — yt-dlp download (`DownloadManager.runYoutubeDLDownload`)
-
-1. User taps a video. `PlayerStateManager.resolveAndPlay` calls `DownloadManager.ensureDownloaded(video:quality:priority:)`.
-2. **Cache check first.** `localFile(for:)` returns immediately if the mp4 already exists in `Documents/Downloads/<videoID>.mp4`.
-3. **Network gate.** `waitForAllowedNetwork()` blocks the call until the user-allowed network is up (Wi-Fi if `wifiOnlyDownloads` is set).
-4. **Submit to PythonRunner** with priority `.high` (`.userInitiated`) for play taps, `.low` (`.background`) for prefetch / Download All.
-5. yt-dlp is invoked with a hard-coded set of player clients (`player_client=tv_simply,tv_embedded,web_creator,mweb,web_safari,ios,android_vr;formats=missing_pot`) to maximise chances of getting a non-cipher format.
-6. **Critical: `--ffmpeg-location /dev/null/no-ffmpeg` is forced**, so yt-dlp's Python-side ffmpeg merger never runs. yt-dlp's `subprocess.Popen` against ffmpeg reliably hangs Python in `Popen.communicate` on iOS. We mux ourselves in Swift afterwards (`muxToDestination` → `FFmpegRunner.shared.run`). See §15 on the workaround.
-7. **JS bridge installed before download**: `freetube_yt_dlp` (our forked entry point in `Core/JavaScript/FreeTubeYtDlp.swift`) splices `PythonJSBridge.install()` between YoutubeDL-iOS's `injectFakePopen` and `ydl.download`. This wires `JavaScriptCore` as the `deno` runtime for yt-dlp's EJS-based N/SIG challenge solver — formats that previously hit `n challenge solving failed` now resolve in-process. Full architecture in §15.11.
-8. If yt-dlp produces output, optionally mux video+audio and persist as `DownloadedVideo` row.
-
-### Tier 2 — YouTubeKit fallback (`DownloadManager.runYouTubeKitFallback`)
-
-Reached when tier 1 returns no file (PoT-locked content, n-cipher failures, 403s on signed URLs).
-
-1. `fetchFallbackFormats(videoID:)` walks two sub-tiers:
-   - `VideoService.fetchInfoViaTVHTML5(id:)` — `TVHTML5_SIMPLY_EMBEDDED_PLAYER` client returns URLs not stamped with PoT. Wins for most non-locked content.
-   - If TVHTML5 returns zero usable URLs (cipher-protected), `VideoService.fetchInfoWithFormats(id:)` triggers YouTubeKit's player.js scrape. This is increasingly fragile — YouTube has been breaking the `n` decoder regex and we frequently see `"Could not get n-parameter function."` here.
-2. **Strategy 1 — progressive** (`pickBestProgressive`): pick itag 18 or similar with `containsBothTracks`. Download as single mp4 via `URLSession.bytes(for:)`. No mux needed.
-3. **Strategy 2 — adaptive**: `pickBestVideoOnly` + `pickBestAudioOnly`, download both, mux with in-process `FFmpegRunner` using `ffmpeg -c copy -movflags +faststart`.
-4. If neither strategy finds usable formats, throw `streamExtractionFailed` — tier 1 + 2 fail and we hand off to tier 3.
-
-### Tier 3 — streaming-only fallback (`PlayerStateManager.resolveStreamingURL`)
-
-Reached when `ensureDownloaded` throws. **Produces no local file** — AVPlayer streams a remote URL directly.
-
-Walks four sub-tiers, returns first hit:
-1. iOS-client HLS master playlist URL (from `VideoService.fetchInfo`)
-2. iOS-client progressive MP4 URL (highest format with `containsBothTracks` within `preferredQuality.heightCap`)
-3. TVHTML5-client HLS
-4. TVHTML5-client progressive MP4
-
-If all four miss, `loadState = .failed` and the user sees an error toast.
-
-### Trade-offs
-
-| | Tier 1 (yt-dlp) | Tier 2 (YouTubeKit) | Tier 3 (streaming) |
-|---|---|---|---|
-| Produces file | Yes | Yes | No |
-| Persists to `DownloadedVideo` | Yes | Yes | No |
-| Offline playback | Yes | Yes | No |
-| Works for PoT-locked content | No | No | Often yes (HLS) |
-| Latency (cold) | ~3–10s | ~2–5s | ~1–2s |
+Playback and download use the standard yt-dlp and YouTubeKit paths implemented in `Core/Download/`,
+`Core/Networking/`, and `Core/Player/`. Do not add alternate player profiles, missing-token format
+overrides, or other methods intended to avoid age, account, proof-of-origin, or platform checks.
+If the service does not provide an allowed stream, show the error. For current details see
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ### Shape
 
@@ -238,16 +196,14 @@ enum PlaybackSource {
 
 ---
 
-## 9. Authentication flow
+## 9. Authentication
 
-1. `LoginScreen` presents a `WKWebView` against an **ephemeral `.nonPersistent()` `WKWebsiteDataStore`**. The ephemeral store is critical — a persistent store reuses any prior session and we'd capture stale cookies.
-2. `LoginCoordinator` watches navigation; when the URL transitions to `youtube.com` after sign-in, it calls `WKWebsiteDataStore.default().httpCookieStore.getAllCookies` and filters for `.youtube.com` / `.google.com` domains.
-3. **Cookie de-duplication:** when both `.youtube.com` and `.google.com` versions of the same cookie are present, **prefer `.youtube.com`** (`CookieStore.dedupe`). Length-based tie-breaking failed in practice — both scopes were 12 chars. YouTube-scoped cookies are the ones YouTube actually accepts.
-4. Required cookies (all must be present): `SAPISID`, `__Secure-3PAPISID`, `LOGIN_INFO`, `SID`, `HSID`, `SSID`, `APISID`.
-5. Cookies are serialized as a single Cookie-header string and stored in Keychain under `com.leshko.freetube.cookies` via `KeychainHelper`.
-6. On every app launch, `SessionManager.bootstrap()` reads from Keychain and assigns to `YouTubeModel.shared.cookies` plus `YouTubeKitClient.shared.applyCookies(...)`.
-7. **`SubscriptionRegistry`** persists the user's subscribed channel IDs in `UserDefaults` (`com.leshko.freetube.subscriptions`). Subscribe/unsubscribe optimistically flips this **and** calls the YouTube endpoint. Needed because YouTubeKit's `subscribeStatus` parser doesn't follow `pageHeaderRenderer` entity-key indirection — channel screens were always showing "Subscribe" even on subscribed channels until this cache was added.
-8. **`AuthState`** (an `@Observable` singleton) drives root navigation: `.loggedIn` / `.loggedOut` / `.unknown`. On `cookieExpired` / 401-equivalent failures, `SessionManager.handleExpiredSession()` wipes Keychain + sets `AuthState.loggedOut` and the root re-routes to Login.
+Account sign-in is disabled in this Personal Edition. The previous embedded login and cookie-capture
+sources were removed. `SessionManager` attempts to delete the legacy Keychain item and clears the
+in-memory YouTubeKit cookie state; app-owned fallback and media URL sessions disable automatic
+cookie handling. The legacy `CookieStore` exists only for deletion. Do not reintroduce account
+cookie capture or replay. Account-only operations must remain unavailable until a supported and
+reviewed implementation is deliberately designed.
 
 ---
 
@@ -357,16 +313,12 @@ A plain serial actor isn't enough either: actor methods only guarantee one *body
 
 `subprocess.Popen.communicate` against ffmpeg never returns from inside the embedded Python on iOS — `longjmp` tears through the Python interpreter's stack. Fix: pass `--ffmpeg-location /dev/null/no-ffmpeg` to yt-dlp so it fails-fast at probe time instead of hanging. We mux ourselves with direct `FFmpegRunner` calls afterwards. Same reason `--postprocessor` flags must not request anything ffmpeg-backed inside yt-dlp.
 
-### 15.4 yt-dlp PoT / n-cipher reality
+### 15.4 Service access checks
 
-YouTube has been enforcing Proof-of-Origin Tokens and rotating the `n`-parameter cipher in player.js on a 2–8-week cadence. Symptoms in logs:
-- `n challenge solving failed: Some formats may be missing.`
-- `Could not get n-parameter function.`
-- `HTTP Error 403: Forbidden` on download.
-
-**N-cipher: solved in-process via JavaScriptCore.** See §15.11 — `PythonJSBridge` fakes a `deno` runtime to yt-dlp using `JSContext`, and ships `yt-dlp-ejs` solver scripts in `Resources/`. The "n challenge solving failed" warnings should no longer fire for normal videos. The solver bundle (`yt-dlp-ejs 0.8.0`) needs re-pulling when YouTube rotates the cipher faster than yt-dlp's vendored regexes can match.
-
-**PoT: still unsolved.** Proof-of-Origin Tokens require attesting to YouTube via a Play Integrity / DroidGuard / WidevineCDM challenge — not something a JS runtime alone can answer. Tier 3 streaming (HLS or direct progressive URL from `VideoInfosResponse`) remains the user-facing safety net for PoT-locked content (typically kids/family videos, some music labels).
+Use only the standard extraction and player paths supported by the current dependencies. Do not add
+alternate clients or token/format overrides to avoid service checks. If a stream is withheld or
+restricted, fail clearly; do not infer that a different endpoint is permitted. See
+[`docs/SECURITY.md`](docs/SECURITY.md).
 
 ### 15.5 AVQueuePlayer + `replaceCurrentItem` is a no-op when queue is empty
 
@@ -376,13 +328,10 @@ Don't use it. Use `removeAllItems()` + `insert(_:after:)` (see `loadItem`).
 
 Stale Xcode index. Real compiler links these fine; `xcodebuild` shows `BUILD SUCCEEDED`. Ignore. Clean Build Folder clears it.
 
-### 15.7 Login `WKWebsiteDataStore` must be ephemeral
+### 15.7 Legacy account state cleanup
 
-Using `.default()` reuses prior session cookies and captures stale ones. Use `.nonPersistent()`.
-
-### 15.8 Cookie domain de-dup picks `.youtube.com`
-
-When `.youtube.com` and `.google.com` versions of the same cookie are both present (post-login), YouTube only accepts the `.youtube.com` value. `CookieStore.dedupe` enforces this — don't simplify it to a length-based tiebreak.
+Account sign-in and cookie capture are disabled. `CookieStore` and `KeychainHelper` only remove the
+old saved cookie item; they must never read or attach it to a request.
 
 ### 15.9 `SubscriptionRegistry` exists because YouTubeKit can't parse subscribe state reliably
 
@@ -498,12 +447,12 @@ Do not ask before:
 If asked to "make it more robust" or "production-ready", point to these realities first instead of inventing solutions:
 
 - YouTube can change its internal API at any time and silently break extraction. There is no SLA.
-- Cookies expire (typically 1-2 weeks of inactivity); the user will need to re-login.
-- N-cipher-locked content downloads in-process via the JSCore bridge (§15.11). PoT-locked content (Play Integrity attestation, not solvable by a JS runtime) still **cannot be downloaded** and falls through to tier 3 streaming. Kids/family content is the usual PoT offender.
-- yt-dlp's HLS downloader needs ffmpeg, which is blocked by §15.3 — yt-dlp picking an HLS-only format fails on iOS. Tier 2/3 take over.
+- Account sign-in is disabled; the app only attempts to remove the old saved cookie item and clears in-memory cookie state.
+- Extraction may fail when YouTube changes its protocols or withholds a stream. The app must not try alternate endpoints or profiles to get around age, account, platform, or content access checks.
+- yt-dlp's HLS downloader needs ffmpeg, which is blocked by §15.3 — yt-dlp picking an HLS-only format fails on iOS. The standard streaming path may take over where permitted.
 - IP-level rate limiting from YouTube can hit users on shared networks (CGNAT, VPN). No client-side fix.
 - This codebase intentionally does not implement App Store evasion techniques. Sideload distribution is the assumption.
-- Variant selection in tier 3 HLS streaming honors `preferredQuality.heightCap` only when AVPlayer's adaptive bitrate logic agrees; we don't pre-pick a variant.
+- AVPlayer controls adaptive HLS quality; the app does not force a variant that the service does not provide.
 
 ---
 
