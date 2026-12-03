@@ -22,12 +22,10 @@ import OSLog
 @available(iOS 17.0, *)
 final class ChannelVideosFallbackService: Sendable {
     private let session: URLSession
-    private let client: YouTubeKitClient
     private let state = State()
     private let log = AppLog(subsystem: "com.leshko.freetube", category: "ChannelVideosFallback")
 
-    init(client: YouTubeKitClient = .shared, session: URLSession = .shared) {
-        self.client = client
+    init(session: URLSession = .shared) {
         self.session = session
     }
 
@@ -94,10 +92,7 @@ final class ChannelVideosFallbackService: Sendable {
         request.setValue("https://www.youtube.com", forHTTPHeaderField: "Origin")
         request.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
-        let cookies = client.cookies
-        if !cookies.isEmpty {
-            request.setValue(cookies, forHTTPHeaderField: "Cookie")
-        }
+        request.httpShouldHandleCookies = false
         request.httpBody = body
 
         log.info("[channel-fallback] POST browse kind=\(kind, privacy: .private) channelID=\(channelID, privacy: .private)")

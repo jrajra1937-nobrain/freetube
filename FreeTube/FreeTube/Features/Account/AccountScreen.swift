@@ -40,7 +40,7 @@ struct AccountScreen: View {
                         Label("Google sign-in is unavailable", systemImage: "lock.shield")
                             .foregroundStyle(.secondary)
                     } footer: {
-                        Text("The existing sign-in embeds Google authentication in a web view and captures session cookies. This is not official Google OAuth, so account sign-in is disabled until a supported, policy-compliant flow is available. You can still use public content without signing in.")
+                        Text("This version has no account sign-in. The older embedded Google sign-in flow captured session cookies and has been removed. Public content remains available anonymously.")
                     }
                 }
 

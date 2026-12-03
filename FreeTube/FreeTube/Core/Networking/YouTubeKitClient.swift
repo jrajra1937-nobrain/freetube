@@ -2,8 +2,8 @@ import Foundation
 import OSLog
 import YouTubeKit
 
-/// Holds the single `YouTubeModel` instance the rest of the app talks to. Services depend on this
-/// type for the model handle and for cookie application.
+/// Holds the single anonymous `YouTubeModel` instance the rest of the app talks to. Legacy cookies
+/// are removed at startup and this client exposes no API that can add cookies to requests.
 ///
 /// Per CLAUDE.md §6: `YouTubeKit` must not be imported anywhere outside `Core/Networking/`. Domain
 /// types (Video, Channel, …) are mapped from YouTubeKit response types inside the services that
@@ -16,24 +16,16 @@ nonisolated final class YouTubeKitClient: @unchecked Sendable {
 
     private let log = AppLog(subsystem: "com.leshko.freetube", category: "YouTubeKitClient")
 
-    /// Current cookie header string as YouTubeKit holds it. Read-only mirror of
-    /// `model.cookies` so callers outside this file don't have to touch YouTubeKit types
-    /// directly (services without a YouTubeKit import — e.g. our raw-HTTP fallbacks — can
-    /// still inject the auth header).
-    var cookies: String { model.cookies }
-
-    /// Drops the cached visitor token so the next request fetches a fresh one. Called by
-    /// `SessionManager` after clearing cookies — the visitor token YouTube issued may have been
-    /// tied to the now-expired auth.
-    func clearVisitorData() { model.visitorData = "" }
-
-    /// Pushes the latest cookie header string into `YouTubeModel`. Called by `SessionManager`.
-    func applyCookies(_ cookies: String) {
-        model.cookies = cookies
-        model.alwaysUseCookies = !cookies.isEmpty
-
-        log.info("[client] authentication state updated")
+    /// Clears legacy authentication state and the cached visitor token. Called during anonymous
+    /// bootstrap and sign-out so an older Keychain item can never be reused by this app.
+    func clearAuthentication() {
+        model.cookies = ""
+        model.alwaysUseCookies = false
+        model.visitorData = ""
     }
+
+    /// Drops the cached visitor token so the next anonymous request fetches a fresh one.
+    func clearVisitorData() { model.visitorData = "" }
 
     /// `VideoInfosResponse` requires a `visitorData` token. YouTubeKit doesn't fetch one for you;
     /// the canonical way to obtain it (per `YouTubeModel.visitorData` docs) is to run a `SearchResponse`

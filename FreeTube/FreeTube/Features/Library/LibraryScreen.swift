@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import Kingfisher
 
-/// Library is the user's home for everything tied to their YouTube account. When signed in we
-/// render the account header followed by a menu of six destinations:
+/// Library is the user's home for available account-backed destinations. This build has no
+/// supported sign-in, so only public/library content that works anonymously can load:
 ///   - Watch history (`HistoryScreen` backed by `HistoryResponse`)
 ///   - Playlists (list of user-owned playlists from `AccountLibraryResponse`)
 ///   - Your videos (the user's own uploads — opens `ChannelScreen(channelID:)`)
@@ -11,8 +11,7 @@ import Kingfisher
 ///   - Liked videos (special playlist `VLLL` — opens `PlaylistScreen`)
 ///   - Watch later (special playlist `VLWL` — opens `PlaylistScreen`)
 ///
-/// When signed out we show a single sign-in CTA and hide the menu. Tapping any item while
-/// signed out would route to an error toast — clearer to just gate the whole menu.
+/// Account-backed destinations stay hidden when the service does not provide account data.
 @available(iOS 17.0, *)
 struct LibraryScreen: View {
     @State private var libraryModel = LibraryViewModel()
@@ -75,7 +74,7 @@ struct LibraryScreen: View {
             }
         } footer: {
             if accountModel.info == nil {
-                Text("Google sign-in is disabled until a supported OAuth flow is implemented. Public content remains available without an account.")
+                Text("This build has no account sign-in. Account-backed library items are unavailable; public content remains available anonymously.")
             }
         }
     }

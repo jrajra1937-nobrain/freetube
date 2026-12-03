@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import OSLog
 
-/// Local cache of channel IDs the signed-in user is subscribed to.
+/// Local cache of channel IDs returned by the account subscription endpoint.
 ///
 /// **Why this exists:** YouTubeKit's `ChannelInfosResponse.subscribeStatus` parser only
 /// recognizes two layouts (`c4TabbedHeaderRenderer.subscribeButton…` and the *first*
@@ -19,7 +19,7 @@ import OSLog
 ///   - `add(_:)` / `remove(_:)` are called by `ChannelViewModel.toggleSubscribe` right after the
 ///     subscribe/unsubscribe API call succeeds, keeping the cache consistent across the app
 ///     without waiting for the next round-trip.
-///   - `clear()` is called on sign-out so the next signed-in user starts fresh.
+///   - `clear()` is called when account state is cleared.
 ///
 /// **Persistence:** stored as a JSON-encoded `[String]` in `UserDefaults`. No SwiftData migration
 /// needed and survives app launches.

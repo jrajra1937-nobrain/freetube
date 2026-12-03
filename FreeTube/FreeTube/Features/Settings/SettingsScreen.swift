@@ -132,7 +132,7 @@ struct SettingsScreen: View {
                 } header: {
                     Text("Troubleshooting")
                 } footer: {
-                    Text("Wipes stored cookies and the visitor token. The next playback attempt will run anonymously. Use this if playback or sign-in is stuck.")
+                    Text("Removes any older saved account session and refreshes the anonymous visitor token. Use this if playback is stuck.")
                 }
 
                 Section {
@@ -154,7 +154,7 @@ struct SettingsScreen: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This signs you out and clears cached cookies.")
+                Text("This clears older saved account data and returns the app to anonymous mode.")
             }
         }
     }

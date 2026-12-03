@@ -116,8 +116,8 @@ final class VideoService: VideoServicing {
 
     // MARK: - Cookie hygiene
 
-    /// If the failure looks like YouTube rejecting a stale auth blob, wipe the cookies in Keychain
-    /// + `YouTubeModel`. The next user attempt will run anonymously and should succeed. We catch
+    /// If the failure indicates that account data is unavailable, clear legacy Keychain state
+    /// and reset the client. Requests continue anonymously. We catch
     /// `LOGIN_REQUIRED` and `UNPLAYABLE` strings emitted by `VideoInfosResponse.decodeJSON`'s guards.
     private static func clearSessionIfLoginRequired(_ error: Error) async {
         let description = String(describing: error)

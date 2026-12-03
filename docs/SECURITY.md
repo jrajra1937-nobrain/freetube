@@ -9,6 +9,7 @@ Source findings:
 - The upstream `LoginWebView.swift` created an ephemeral WKWebView and `LoginCoordinator.swift` captured cookies. Both files and the login screen were removed from the Personal Edition.
 - The active `CookieStore` can only delete the legacy Keychain item; there is no code path to read or write account cookies.
 - `SessionManager` does not restore cookies at launch. Bootstrap attempts to delete the legacy Keychain item and resets client cookies and visitor data; sign-out also clears local subscription state.
+- Raw channel fallback, HLS segment, and direct-download URLSession requests disable automatic cookie handling. The channel fallback no longer accepts a YouTube client or emits a Cookie header.
 - Legacy diagnostics previously logged cookie metadata. Cookie capture and raw log export have been removed.
 
 The Google sign-in flow and cookie-capture sources have been removed. The app remains usable for public content without an account. Do not reintroduce cookie sign-in. Use no credentials in CI. Keep passwords, authorization headers, visitor tokens, and signed stream URLs out of logs, crash reports, analytics, and remote services.
@@ -44,7 +45,7 @@ The source changes compile in the current GitHub Actions simulator and device bu
 1. The removed upstream Google password entry/cookie extraction conflicted with supported sign-in expectations and could expose high-value session tokens. Official OAuth should be evaluated; YouTube Data API OAuth requires a registered client and user consent and does not by itself replace YouTubeKit's private web endpoints or guarantee feature parity.
 2. Complete review of Keychain accessibility class, device-only protection, access group, and sign-out failure recovery. If Keychain deletion fails, the in-memory app is signed out; the next launch does not apply any legacy cookie, but the stale Keychain item may remain.
 3. Inspect JavaScriptCore bridge inputs and bundled yt-dlp scripts for untrusted-source execution boundaries; do not execute user-provided JavaScript.
-4. Audit HTTP clients for cookie/header scope, redirects, TLS handling, URL redaction and cross-host leakage.
+4. Review HTTP redirects and cross-host header behavior in URLSession and third-party clients; source requests now disable cookie attachment on app-owned media/fallback sessions.
 5. Continue reviewing `os.Logger` call sites; user-derived identifiers, titles, paths and errors now use private interpolation, but a full log review remains.
 6. Verify legacy Keychain cleanup and account-state clearing on a physical iPhone.
 7. Review downloads and embedded third-party packages, licensing, update cadence, and supply-chain risk.

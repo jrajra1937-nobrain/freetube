@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 2026-12-01
+Updated: 2026-12-03
 
 ## Overall: 40% (tests, simulator/device builds, and unsigned IPA verified in GitHub Actions; physical installation and full design integration remain)
 
@@ -31,10 +31,12 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 - Removed the unused background-download coordinator, which scheduled empty processing tasks but never transferred completed files to the app's library. Downloads use the app process and do not resume after the app is terminated; background audio playback remains enabled.
 - Corrected the XCTest product type and Xcode scheme. CI run #11 now discovers and runs the tests.
 - Added the Figma settings appearance control and connected it to the app-wide color scheme.
+- Removed the legacy YouTube cookie injection API and cookie-domain helper. App-owned channel fallback, HLS, and direct-download URL requests now explicitly disable cookie handling; startup/sign-out clear legacy cookies and visitor state.
+- Updated account and empty-state copy to explain anonymous-only behavior. `git diff --check` passes; this Windows workspace has no Swift/Xcode toolchain, so the latest source changes still need GitHub Actions validation.
 
 ## Outstanding
 
-- Finish the source-level audit of JavaScript bridge boundaries, HTTP redirects/header scope, package licensing and update policy.
+- Finish review of JavaScript bridge boundaries, third-party client redirect/header scope, package licensing and update policy.
 - Integrate the remaining Figma screen layouts and states into SwiftUI.
 - Expand XCTest coverage beyond the initial three resolver cases.
 - Account-only writes need an officially supported sign-in flow; keep them disabled until that design is available and reviewed.

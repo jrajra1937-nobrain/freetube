@@ -1,8 +1,8 @@
 import Foundation
 import OSLog
 
-/// Loads the persisted cookie header on launch and pushes it to YouTubeKit. Reacts to expiration by
-/// clearing cookies and flipping `AuthState.shared.status = .loggedOut`.
+/// Clears any legacy session state on launch and keeps the Personal Edition anonymous. Reacts to
+/// expired-session signals by removing legacy data and flipping `AuthState.shared.status = .loggedOut`.
 @available(iOS 17.0, *)
 @MainActor
 final class SessionManager {
@@ -19,10 +19,10 @@ final class SessionManager {
         // Do not silently reuse legacy cookie-capture sessions. Account sign-in stays
         // disabled until a supported OAuth/API path replaces this mechanism.
         try? store.clear()
-        client.applyCookies("")
+        client.clearAuthentication()
         AuthState.shared.status = .loggedOut
         log.info("[session] anonymous bootstrap")
-        // Visitor data is needed even for anonymous video requests. See YouTubeKitClient.ensureVisitorData().
+        // Visitor data is needed for anonymous video requests too.
         await client.ensureVisitorData()
         log.info("[session] bootstrap: visitor data ensured")
     }
@@ -35,13 +35,10 @@ final class SessionManager {
         } catch {
             keychainClearFailed = true
         }
-        client.applyCookies("")
-        // Drop the visitor token too — if cookies were stale, the token they were paired with may
-        // also be invalid. `ensureVisitorData` below seeds a fresh one for the anonymous session.
-        client.clearVisitorData()
+        client.clearAuthentication()
+        // Refresh the anonymous visitor token after clearing legacy state.
         await client.ensureVisitorData()
-        // Wipe the local subscriptions cache so the next signed-in user doesn't see the previous
-        // account's channels marked as "subscribed".
+        // Remove account-derived subscription state from the local cache.
         SubscriptionRegistry.shared.clear()
         AuthState.shared.status = .loggedOut
         log.info("[session] in-memory sign-out completed")
@@ -52,7 +49,7 @@ final class SessionManager {
 
     /// Called by error-handling layer when 401-equivalent or `cookieExpired` is observed.
     func handleExpiredSession() async {
-        log.error("[session] expired — clearing cookies and routing to login")
+        log.error("[session] legacy session signal — clearing saved account state")
         do {
             try await signOut()
         } catch {

@@ -31,6 +31,8 @@ final class HLSResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate {
         self.userAgent = userAgent
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
         self.session = URLSession(configuration: config)
         super.init()
     }
@@ -95,6 +97,7 @@ final class HLSResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate {
     private func handle(loadingRequest: AVAssetResourceLoadingRequest, realURL: URL) async {
         var request = URLRequest(url: realURL)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.httpShouldHandleCookies = false
         log.debug("HLS request started")
 
         // Honor any byte-range the player asked for. AVPlayer issues ranged GETs for media segments;

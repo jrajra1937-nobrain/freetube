@@ -51,7 +51,7 @@ final class ChannelService: ChannelServicing {
 
     nonisolated init(client: YouTubeKitClient = .shared) {
         self.client = client
-        self.videosFallback = ChannelVideosFallbackService(client: client)
+        self.videosFallback = ChannelVideosFallbackService()
     }
 
     func fetchChannel(id: String) async throws -> ChannelDetails {

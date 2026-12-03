@@ -14,11 +14,11 @@ enum YouTubeServiceError: Error, Sendable {
 extension YouTubeServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
-        case .notAuthenticated: return "You need to sign in to do that."
+        case .notAuthenticated: return "This account feature is unavailable because sign-in is not supported in this build."
         case .rateLimited: return "YouTube is rate-limiting requests. Try again in a moment."
         case .videoUnavailable: return "This video is unavailable."
         case .streamExtractionFailed: return "Couldn't load the video stream."
-        case .cookieExpired: return "Your session expired. Please sign in again."
+        case .cookieExpired: return "Saved account session data is no longer available. Continue using public content without signing in."
         case .network(let error): return "Network error: \(error.localizedDescription)"
         case .decoding: return "Couldn't read YouTube's response."
         case .unknown(let error): return error.localizedDescription

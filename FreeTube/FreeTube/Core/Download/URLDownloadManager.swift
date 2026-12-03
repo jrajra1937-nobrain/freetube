@@ -455,6 +455,7 @@ final class URLDownloadManager {
     /// — same 64 KB buffered writes, same progress emission via the actor-isolated state map.
     private nonisolated func downloadDirect(url: URL, destination: URL, key: String, totalBytes: Int64?, phaseLabel: String? = nil) async throws {
         var request = URLRequest(url: url)
+        request.httpShouldHandleCookies = false
         // Some CDNs reject default URLSession UA; use a generic browser string. yt-dlp itself
         // does the same. We don't carry cookies — generic URLs are usually unauthenticated.
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
