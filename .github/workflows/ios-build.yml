@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: ios-build-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a queued build finish instead of cancelling it on every subsequent push.
+  cancel-in-progress: false
 
 jobs:
   build:
