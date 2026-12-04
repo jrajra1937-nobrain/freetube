@@ -51,11 +51,11 @@ final class ChannelService: ChannelServicing {
 
     nonisolated init(client: YouTubeKitClient = .shared) {
         self.client = client
-        self.videosFallback = ChannelVideosFallbackService(client: client)
+        self.videosFallback = ChannelVideosFallbackService()
     }
 
     func fetchChannel(id: String) async throws -> ChannelDetails {
-        log.info("fetchChannel(\(id, privacy: .public))")
+        log.info("fetchChannel(\(id, privacy: .private))")
         let response: ChannelInfosResponse
         do {
             response = try await ChannelInfosResponse.sendThrowingRequest(
@@ -63,7 +63,7 @@ final class ChannelService: ChannelServicing {
                 data: [.browseId: id]
             )
         } catch {
-            log.error("ChannelInfosResponse failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("ChannelInfosResponse failed for \(id, privacy: .private): \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
 
@@ -132,7 +132,7 @@ final class ChannelService: ChannelServicing {
         do {
             continuation = try await response.getChannelContentContinuationThrowing(ChannelInfosResponse.Playlists.self, youtubeModel: client.model)
         } catch {
-            log.error("playlist continuation failed: \(String(describing: error), privacy: .public)")
+            log.error("playlist continuation failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         response.mergeListableChannelContentContinuation(continuation)
@@ -159,7 +159,7 @@ final class ChannelService: ChannelServicing {
         do {
             continuation = try await response.getChannelContentContinuationThrowing(T.self, youtubeModel: client.model)
         } catch {
-            log.error("\(String(describing: requestType), privacy: .public) continuation failed: \(String(describing: error), privacy: .public)")
+            log.error("\(String(describing: requestType), privacy: .private) continuation failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         response.mergeListableChannelContentContinuation(continuation)
@@ -212,7 +212,7 @@ final class ChannelService: ChannelServicing {
         let registryHit = SubscriptionRegistry.containsBypassActor(id)
         let parsed = response.subscribeStatus ?? false
         let isSubscribed = registryHit || parsed
-        log.debug("[channel] mapChannel \(id, privacy: .public) — registry=\(registryHit, privacy: .public) parsed=\(parsed, privacy: .public) → isSubscribed=\(isSubscribed, privacy: .public)")
+        log.debug("[channel] mapChannel \(id, privacy: .private) — registry=\(registryHit, privacy: .private) parsed=\(parsed, privacy: .private) → isSubscribed=\(isSubscribed, privacy: .private)")
         return Channel(
             id: id,
             name: name,
@@ -235,7 +235,7 @@ final class ChannelService: ChannelServicing {
     /// — without this backfill every shorts row would show an empty channel name.
     private func extractVideoTab(from response: ChannelInfosResponse, type: ChannelInfosResponse.RequestTypes) -> ChannelTab<Video> {
         guard let content = response.channelContentStore[type] as? (any ListableChannelContent) else {
-            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .public) — store entry missing or not ListableChannelContent")
+            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .private) — store entry missing or not ListableChannelContent")
             return ChannelTab(items: [], continuationToken: nil)
         }
         let channelName = response.name ?? ""
@@ -264,7 +264,7 @@ final class ChannelService: ChannelServicing {
         // rolls out a new renderer that drops items silently — same class of bug as the
         // missing lockupViewModel fallback in Videos/Directs tabs).
         if content.items.count != videos.count {
-            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .public) — raw=\(content.items.count, privacy: .public) decoded=\(videos.count, privacy: .public) (some items dropped)")
+            log.notice("[channel] extractVideoTab \(String(describing: type), privacy: .private) — raw=\(content.items.count, privacy: .private) decoded=\(videos.count, privacy: .private) (some items dropped)")
         }
         let continuation = response.channelContentContinuationStore[type] ?? nil
         return ChannelTab(items: videos, continuationToken: continuation)
@@ -311,7 +311,7 @@ final class ChannelService: ChannelServicing {
                 let updated = try await mutable.getChannelContentThrowing(forType: type, youtubeModel: client.model)
                 primary = SecondaryFetchResult(videoTab: extractVideoTab(from: updated, type: type), source: updated)
             } catch {
-                log.notice("fetchSecondaryTab(\(channelID, privacy: .public), \(String(describing: type), privacy: .public)) skipped: \(String(describing: error), privacy: .public)")
+                log.notice("fetchSecondaryTab(\(channelID, privacy: .private), \(String(describing: type), privacy: .private)) skipped: \(String(describing: error), privacy: .private)")
                 primary = SecondaryFetchResult(videoTab: ChannelTab(items: [], continuationToken: nil), source: response)
             }
         }
@@ -323,14 +323,14 @@ final class ChannelService: ChannelServicing {
         // the bug the most in practice; Directs has the same gap but live-stream channels are
         // rare enough that we leave it alone until the fix gets exercised here first.
         if type == .videos, primary.videoTab.items.isEmpty, let params = Self.fallbackTabParams[type] {
-            log.notice("[channel] YouTubeKit returned 0 videos for \(channelID, privacy: .public); trying ChannelVideosFallbackService")
+            log.notice("[channel] YouTubeKit returned 0 videos for \(channelID, privacy: .private); trying ChannelVideosFallbackService")
             do {
                 let tab = try await videosFallback.fetchVideos(channelID: channelID, params: params)
                 if !tab.items.isEmpty {
                     return SecondaryFetchResult(videoTab: tab, source: primary.source)
                 }
             } catch {
-                log.error("[channel] fallback fetch failed for \(channelID, privacy: .public): \(String(describing: error), privacy: .public)")
+                log.error("[channel] fallback fetch failed for \(channelID, privacy: .private): \(String(describing: error), privacy: .private)")
             }
         }
         return primary

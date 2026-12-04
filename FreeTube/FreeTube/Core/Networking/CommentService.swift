@@ -26,7 +26,7 @@ protocol CommentServicing: Sendable {
 /// `ReplyCommentResponse`, `EditReplyCommandResponse`,
 /// `LikeCommentResponse`, `DislikeCommentResponse`, `RemoveLikeCommentResponse`, `RemoveDislikeCommentResponse`,
 /// `CommentTranslationResponse`.
-/// TODO(YouTubeKit): wire each method to its response type. All require cookies.
+/// Write operations remain unavailable while this build has no supported account sign-in flow.
 final class CommentService: CommentServicing {
     private let client: YouTubeKitClient
     private let log = AppLog(subsystem: "com.leshko.freetube", category: "CommentService")
@@ -88,7 +88,7 @@ final class CommentService: CommentServicing {
     // MARK: - Author-side mutation
 
     func create(videoID: String, text: String) async throws -> Comment {
-        log.info("Create comment on \(videoID, privacy: .public)")
+        log.info("Create comment on \(videoID, privacy: .private)")
         throw YouTubeServiceError.notAuthenticated
     }
 

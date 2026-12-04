@@ -10,17 +10,6 @@ struct SettingsScreen: View {
     /// the cache eviction sweep deletes files.
     @State private var downloads = DownloadsStore.shared
 
-    /// Observed so the "Save logs to file" section re-renders when the writer opens / closes
-    /// the current log file.
-    @State private var logWriter = LogFileWriter.shared
-
-    /// Wraps a single URL for the Share sheet. Optional because the sheet only presents when
-    /// the user taps "Share latest log" AND there's a file to share. `nil` → sheet not shown.
-    @State private var shareLogURL: URL?
-
-    /// "Are you sure?" confirmation for the destructive Clear-all-logs button.
-    @State private var showingClearLogsConfirmation = false
-
     private var currentCacheBytes: Int64 {
         downloads.entries.reduce(0) { $0 + $1.fileSize }
     }
@@ -46,6 +35,14 @@ struct SettingsScreen: View {
                     Text("Playback")
                 } footer: {
                     Text("Videos download to your device before playback. Lower qualities save space and download faster.")
+                }
+
+                Section("Appearance") {
+                    Picker("Color scheme", selection: Bindable(model).appearanceMode) {
+                        ForEach(AppearanceMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
                 }
 
                 Section("Search") {
@@ -117,42 +114,12 @@ struct SettingsScreen: View {
                 }
 
                 Section {
-                    Toggle("Save logs to file", isOn: Bindable(model).logToFile)
-                    if model.logToFile, let url = logWriter.currentLogFileURL {
-                        LabeledContent("Current log") {
-                            Text(url.lastPathComponent)
-                                .font(.caption.monospaced())
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                    }
-                    Button {
-                        // Prefer the active file; fall back to the latest historical one
-                        // so the Share button still works right after the toggle is flipped
-                        // off (writer closes the file, currentLogFileURL goes nil, but the
-                        // file is still on disk and shareable).
-                        shareLogURL = logWriter.currentLogFileURL ?? LogFileWriter.allLogFiles().first
-                    } label: {
-                        Label("Share latest log…", systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(LogFileWriter.allLogFiles().isEmpty)
-                    if MacIntegration.isRunningOnMac {
-                        Button {
-                            MacIntegration.revealInFinder(LogFileWriter.logsDirectory())
-                        } label: {
-                            Label("Show log folder", systemImage: "folder")
-                        }
-                    }
-                    Button(role: .destructive) {
-                        showingClearLogsConfirmation = true
-                    } label: {
-                        Label("Clear all logs", systemImage: "trash")
-                    }
-                    .disabled(LogFileWriter.allLogFiles().isEmpty)
+                    Label("Anonymized diagnostic export is not available yet.", systemImage: "lock.shield")
+                        .foregroundStyle(.secondary)
                 } header: {
                     Text("Diagnostics")
                 } footer: {
-                    Text("When enabled, every app launch creates a new log file under Documents/Logs/ (visible in the Files app). Each file starts with the app version, build, iOS version, and device model, followed by timestamped entries from FreeTube's subsystem. Useful for sharing diagnostics with the developer when something breaks in TestFlight or sideload installs.")
+                    Text("Raw logs can contain account identifiers and temporary media URLs. Local file export is disabled until diagnostics are safely redacted.")
                 }
 
                 Section {
@@ -165,11 +132,11 @@ struct SettingsScreen: View {
                 } header: {
                     Text("Troubleshooting")
                 } footer: {
-                    Text("Wipes stored cookies and the visitor token. The next playback attempt will run anonymously. Use this if playback or sign-in is stuck.")
+                    Text("Removes any older saved account session and refreshes the anonymous visitor token. Use this if playback is stuck.")
                 }
 
                 Section {
-                    Text("FreeTube is a personal/sideload-only YouTube client. It uses YouTubeKit (cookie-based, no Google API key) plus yt-dlp for downloads. YouTube can change its internal API at any time — please be patient when things break.")
+                    Text("FreeTube is a personal iOS client for browsing and playing content when the service makes it available. Account sign-in is disabled. Playback and downloads depend on service responses and content permissions.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
@@ -187,32 +154,9 @@ struct SettingsScreen: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This signs you out and clears cached cookies.")
-            }
-            // System Share sheet for the log file. `ShareLink` would be cleaner, but
-            // file:// URLs inside SwiftUI's `ShareLink` sometimes serialize as plain text
-            // — UIActivityViewController via the existing `ActivityShareSheet` is the
-            // reliable path for picking "Save to Files", AirDrop, Mail, etc.
-            .sheet(isPresented: Binding(
-                get: { shareLogURL != nil },
-                set: { if !$0 { shareLogURL = nil } }
-            )) {
-                if let url = shareLogURL {
-                    ActivityShareSheet(activityItems: [url])
-                }
-            }
-            .confirmationDialog(
-                "Delete all log files?",
-                isPresented: $showingClearLogsConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive) {
-                    model.clearLogFiles()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This removes every file under Documents/Logs/. If \"Save logs to file\" is on, a fresh log file will be opened for new entries.")
+                Text("This clears older saved account data and returns the app to anonymous mode.")
             }
         }
     }
 }
+

@@ -705,7 +705,7 @@ struct FullScreenPlayer: View {
                         try await actions.like(videoID: video.id)
                     }
                 } catch {
-                    log.error("[favorites] YouTube sync failed for \(video.id, privacy: .public): \(String(describing: error), privacy: .public)")
+                    log.error("[favorites] YouTube sync failed for \(video.id, privacy: .private): \(String(describing: error), privacy: .private)")
                 }
             }
         }

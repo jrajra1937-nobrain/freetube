@@ -17,7 +17,7 @@ import OSLog
 ///
 /// **Adaptive pairing.** When the user picks a video-only format, we transparently also
 /// download the best matching audio-only format and mux them with `ffmpeg -c copy`. Same
-/// approach the YouTubeKit fallback path in `DownloadManager.runYouTubeKitFallback` uses.
+/// standard media-format combination used for adaptive downloads.
 /// Audio-only picks don't pair — they download alone.
 ///
 /// **Output location.** Files land at `Documents/<sanitized title>.<ext>`, alongside
@@ -116,21 +116,21 @@ final class URLDownloadManager {
                 self.persistCompletion(originalURL: originalURL, media: media, fileURL: url)
                 self.publishExternalSnapshot(originalURL: originalURL, title: media.title, state: .completed(url))
                 self.scheduleSnapshotRemoval(originalURL: originalURL)
-                self.log.info("[fetch] DONE key=\(key, privacy: .public) → \(url.lastPathComponent, privacy: .public)")
+                self.log.info("[fetch] DONE key=\(key, privacy: .private) → \(url.lastPathComponent, privacy: .private)")
             } catch is CancellationError {
                 settled?.state = .failed("Cancelled")
                 if let job = settled { self.jobs[key] = job }
                 self.taskHandles[key] = nil
                 self.publishExternalSnapshot(originalURL: originalURL, title: media.title, state: .failed("Cancelled"))
                 self.scheduleSnapshotRemoval(originalURL: originalURL)
-                self.log.info("[fetch] CANCELLED key=\(key, privacy: .public)")
+                self.log.info("[fetch] CANCELLED key=\(key, privacy: .private)")
             } catch {
                 settled?.state = .failed(error.localizedDescription)
                 if let job = settled { self.jobs[key] = job }
                 self.taskHandles[key] = nil
                 self.publishExternalSnapshot(originalURL: originalURL, title: media.title, state: .failed(error.localizedDescription))
                 self.scheduleSnapshotRemoval(originalURL: originalURL)
-                self.log.error("[fetch] FAILED key=\(key, privacy: .public): \(String(describing: error), privacy: .public)")
+                self.log.error("[fetch] FAILED key=\(key, privacy: .private): \(String(describing: error), privacy: .private)")
             }
         }
 
@@ -188,7 +188,7 @@ final class URLDownloadManager {
             jobs[url] = nil
             return
         }
-        log.info("[fetch] cancel requested for url=\(url, privacy: .public)")
+        log.info("[fetch] cancel requested")
         task.cancel()
         // Don't remove the job entry — the observer Task will land in the `is CancellationError`
         // branch above and write a terminal `.failed("Cancelled")` state, which the UI uses
@@ -298,7 +298,7 @@ final class URLDownloadManager {
             if v.id == a.id {
                 mode = .single(format: v, audioOnly: false)
             } else if v.isProgressive {
-                log.notice("[fetch] video format \(v.id, privacy: .public) is progressive — ignoring separate audio selection \(a.id, privacy: .public)")
+                log.notice("[fetch] video format \(v.id, privacy: .private) is progressive — ignoring separate audio selection \(a.id, privacy: .private)")
                 mode = .single(format: v, audioOnly: false)
             } else {
                 mode = .adaptive(video: v, audio: a)
@@ -328,7 +328,7 @@ final class URLDownloadManager {
         try? FileManager.default.removeItem(at: destination)
 
         let needsTranscode = conversion.requiresReencode(audioOnly: audioOnly, format: format)
-        log.info("[fetch] single start key=\(key, privacy: .public) format=\(format.id, privacy: .public) protocol=\(format.rawProtocol, privacy: .public) audioOnly=\(audioOnly, privacy: .public) transcode=\(needsTranscode, privacy: .public)")
+        log.info("[fetch] single start key=\(key, privacy: .private) format=\(format.id, privacy: .private) protocol=\(format.rawProtocol, privacy: .private) audioOnly=\(audioOnly, privacy: .private) transcode=\(needsTranscode, privacy: .private)")
 
         switch format.protocolKind {
         case .https:
@@ -371,7 +371,7 @@ final class URLDownloadManager {
             try? FileManager.default.removeItem(at: audioTmp)
         }
 
-        log.info("[fetch] adaptive start key=\(key, privacy: .public) video=\(video.id, privacy: .public) audio=\(audio.id, privacy: .public) v2h264=\(conversion.videoToH264, privacy: .public) a2mp3=\(conversion.audioToMP3, privacy: .public)")
+        log.info("[fetch] adaptive start key=\(key, privacy: .private) video=\(video.id, privacy: .private) audio=\(audio.id, privacy: .private) v2h264=\(conversion.videoToH264, privacy: .private) a2mp3=\(conversion.audioToMP3, privacy: .private)")
 
         try await downloadAny(format: video, url: vURL, destination: videoTmp, key: key, phaseLabel: "Video")
         try await downloadAny(format: audio, url: aURL, destination: audioTmp, key: key, phaseLabel: "Audio")
@@ -395,7 +395,7 @@ final class URLDownloadManager {
         ])
         let exit = await FFmpegRunner.shared.run(args)
         guard exit == 0, FileManager.default.fileExists(atPath: destination.path) else {
-            log.error("[fetch] mux failed exit=\(exit, privacy: .public)")
+            log.error("[fetch] mux failed exit=\(exit, privacy: .private)")
             throw FetchError.muxFailed(exit: Int(exit))
         }
         return destination
@@ -421,7 +421,7 @@ final class URLDownloadManager {
             args.append(contentsOf: ["-movflags", "+faststart"])
         }
         args.append(destination.path)
-        log.info("[fetch] transcode argv: \(args.joined(separator: " "), privacy: .public)")
+        log.info("[fetch] transcode started")
         let exit = await FFmpegRunner.shared.run(args)
         guard exit == 0, FileManager.default.fileExists(atPath: destination.path) else {
             throw FetchError.muxFailed(exit: Int(exit))
@@ -455,6 +455,7 @@ final class URLDownloadManager {
     /// — same 64 KB buffered writes, same progress emission via the actor-isolated state map.
     private nonisolated func downloadDirect(url: URL, destination: URL, key: String, totalBytes: Int64?, phaseLabel: String? = nil) async throws {
         var request = URLRequest(url: url)
+        request.httpShouldHandleCookies = false
         // Some CDNs reject default URLSession UA; use a generic browser string. yt-dlp itself
         // does the same. We don't carry cookies — generic URLs are usually unauthenticated.
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
@@ -496,7 +497,7 @@ final class URLDownloadManager {
             written += Int64(buffer.count)
         }
         try handle.close()
-        log.info("[fetch] direct OK wrote=\(written, privacy: .public) → \(destination.lastPathComponent, privacy: .public)")
+        log.info("[fetch] direct OK wrote=\(written, privacy: .private) → \(destination.lastPathComponent, privacy: .private)")
     }
 
     /// HLS / DASH path. ffmpeg reads the manifest URL directly and writes the output file
@@ -523,10 +524,10 @@ final class URLDownloadManager {
         }
         args.append(destination.path)
 
-        log.info("[fetch] ffmpeg argv: \(args.joined(separator: " "), privacy: .public)")
+        log.info("[fetch] ffmpeg processing started")
         let exit = await FFmpegRunner.shared.run(args)
         guard exit == 0, FileManager.default.fileExists(atPath: destination.path) else {
-            log.error("[fetch] ffmpeg HLS/DASH failed exit=\(exit, privacy: .public)")
+            log.error("[fetch] ffmpeg HLS/DASH failed exit=\(exit, privacy: .private)")
             throw FetchError.muxFailed(exit: Int(exit))
         }
     }

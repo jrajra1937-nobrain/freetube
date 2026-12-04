@@ -34,7 +34,7 @@ final class HistoryService: HistoryServicing {
                 data: [:]
             )
         } catch {
-            log.error("HistoryResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("HistoryResponse failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
         guard !response.isDisconnected else {
@@ -63,7 +63,7 @@ final class HistoryService: HistoryServicing {
     }
 
     func remove(videoID: String) async throws {
-        log.info("Remove from history \(videoID, privacy: .public) — not implemented (needs suppress token)")
+        log.info("Removing a history item is unavailable without an authorized session")
         throw YouTubeServiceError.notAuthenticated
     }
 

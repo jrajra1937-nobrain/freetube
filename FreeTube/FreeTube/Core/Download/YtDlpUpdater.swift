@@ -69,11 +69,11 @@ final class YtDlpUpdater {
     func refreshIfStale() {
         let last = preferences.lastYtDlpUpdate
         if let last, Date().timeIntervalSince(last) < Self.ttl {
-            log.info("yt-dlp is fresh (last updated \(last, privacy: .public)); skipping TTL refresh")
+            log.info("yt-dlp is fresh (last updated \(last, privacy: .private)); skipping TTL refresh")
             return
         }
 
-        log.info("yt-dlp stale (last updated \(String(describing: last), privacy: .public)); scheduling background refresh")
+        log.info("yt-dlp stale (last updated \(String(describing: last), privacy: .private)); scheduling background refresh")
         Task.detached(priority: .utility) { [weak self] in
             await self?.performUpdate(force: false)
         }
@@ -97,12 +97,12 @@ final class YtDlpUpdater {
         isUpdating = true
         defer { isUpdating = false }
 
-        log.info("Downloading yt-dlp (force=\(force, privacy: .public))")
+        log.info("Downloading yt-dlp (force=\(force, privacy: .private))")
         do {
             try await YoutubeDL.downloadPythonModule()
         } catch {
             let msg = "Download failed: \(error.localizedDescription)"
-            log.error("\(msg, privacy: .public)")
+            log.error("\(msg, privacy: .private)")
             let result = UpdateResult.failure(message: msg)
             lastResult = result
             return result
@@ -139,10 +139,10 @@ final class YtDlpUpdater {
             let result: UpdateResult
             if !prevVersion.isEmpty, prevVersion == newVersion {
                 result = .noChange(version: newVersion)
-                log.info("yt-dlp re-downloaded; version unchanged at \(newVersion, privacy: .public)")
+                log.info("yt-dlp re-downloaded; version unchanged at \(newVersion, privacy: .private)")
             } else {
                 result = .success(version: newVersion)
-                log.info("yt-dlp updated: \(prevVersion.isEmpty ? "(none)" : prevVersion, privacy: .public) → \(newVersion, privacy: .public)")
+                log.info("yt-dlp updated: \(prevVersion.isEmpty ? "(none)" : prevVersion, privacy: .private) → \(newVersion, privacy: .private)")
             }
             lastResult = result
             return result
@@ -153,7 +153,7 @@ final class YtDlpUpdater {
             // retrying is the right behavior; if PythonKit isn't initialized yet,
             // retry-on-next-launch hits the initialized state.)
             let msg = "Version read failed: \(error.localizedDescription)"
-            log.error("\(msg, privacy: .public)")
+            log.error("\(msg, privacy: .private)")
             let result = UpdateResult.failure(message: msg)
             lastResult = result
             return result

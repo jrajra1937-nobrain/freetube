@@ -54,12 +54,12 @@ final class SubscriptionService: SubscriptionServicing {
                 throw YouTubeServiceError.notAuthenticated
             }
             let channels = response.results.map(Mappers.channel(from:))
-            log.info("[subs] fetchSubscriptionsPage: \(channels.count, privacy: .public) channels, more=\(response.continuationToken != nil, privacy: .public)")
+            log.info("[subs] fetchSubscriptionsPage: \(channels.count, privacy: .private) channels, more=\(response.continuationToken != nil, privacy: .private)")
             return SubscriptionsPage(channels: channels, continuationToken: response.continuationToken)
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] fetchSubscriptionsPage failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] fetchSubscriptionsPage failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -79,7 +79,7 @@ final class SubscriptionService: SubscriptionServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] fetchSubscriptionsMore failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] fetchSubscriptionsMore failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
@@ -88,7 +88,7 @@ final class SubscriptionService: SubscriptionServicing {
     /// to be signed in (cookies on the model). Surfaces `.notAuthenticated` if YouTube's
     /// response carries `isDisconnected=true`, `.network(_)` for any transport error.
     func subscribe(channelID: String) async throws {
-        log.info("[subs] subscribe channelID=\(channelID, privacy: .public)")
+        log.info("[subs] subscribe channelID=\(channelID, privacy: .private)")
         do {
             let response = try await SubscribeChannelResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -103,17 +103,17 @@ final class SubscriptionService: SubscriptionServicing {
             // `pageHeaderRenderer` layout, so we can't depend on the next channel fetch to
             // surface the correct state.
             await MainActor.run { SubscriptionRegistry.shared.add(channelID) }
-            log.info("[subs] subscribe OK channelID=\(channelID, privacy: .public)")
+            log.info("[subs] subscribe OK channelID=\(channelID, privacy: .private)")
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] subscribe failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] subscribe failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
 
     func unsubscribe(channelID: String) async throws {
-        log.info("[subs] unsubscribe channelID=\(channelID, privacy: .public)")
+        log.info("[subs] unsubscribe channelID=\(channelID, privacy: .private)")
         do {
             let response = try await UnsubscribeChannelResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -124,11 +124,11 @@ final class SubscriptionService: SubscriptionServicing {
                 throw YouTubeServiceError.notAuthenticated
             }
             await MainActor.run { SubscriptionRegistry.shared.remove(channelID) }
-            log.info("[subs] unsubscribe OK channelID=\(channelID, privacy: .public)")
+            log.info("[subs] unsubscribe OK channelID=\(channelID, privacy: .private)")
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[subs] unsubscribe failed: \(String(describing: error), privacy: .public)")
+            log.error("[subs] unsubscribe failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }

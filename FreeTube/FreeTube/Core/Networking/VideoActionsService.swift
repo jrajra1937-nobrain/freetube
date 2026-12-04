@@ -21,7 +21,7 @@ final class VideoActionsService: VideoActionsServicing {
     }
 
     func like(videoID: String) async throws {
-        log.info("[video] like videoID=\(videoID, privacy: .public)")
+        log.info("[video] like videoID=\(videoID, privacy: .private)")
         do {
             let response = try await LikeVideoResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -34,13 +34,13 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] like failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] like failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
 
     func dislike(videoID: String) async throws {
-        log.info("[video] dislike videoID=\(videoID, privacy: .public)")
+        log.info("[video] dislike videoID=\(videoID, privacy: .private)")
         do {
             let response = try await DislikeVideoResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -52,13 +52,13 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] dislike failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] dislike failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }
 
     func removeRating(videoID: String) async throws {
-        log.info("[video] removeRating videoID=\(videoID, privacy: .public)")
+        log.info("[video] removeRating videoID=\(videoID, privacy: .private)")
         do {
             let response = try await RemoveLikeFromVideoResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -70,7 +70,7 @@ final class VideoActionsService: VideoActionsServicing {
         } catch let error as YouTubeServiceError {
             throw error
         } catch {
-            log.error("[video] removeRating failed: \(String(describing: error), privacy: .public)")
+            log.error("[video] removeRating failed: \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.network(error)
         }
     }

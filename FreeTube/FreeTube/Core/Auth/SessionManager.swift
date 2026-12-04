@@ -1,8 +1,8 @@
 import Foundation
 import OSLog
 
-/// Loads the persisted cookie header on launch and pushes it to YouTubeKit. Reacts to expiration by
-/// clearing cookies and flipping `AuthState.shared.status = .loggedOut`.
+/// Clears any legacy session state on launch and keeps the Personal Edition anonymous. Reacts to
+/// expired-session signals by removing legacy data and flipping `AuthState.shared.status = .loggedOut`.
 @available(iOS 17.0, *)
 @MainActor
 final class SessionManager {
@@ -16,45 +16,54 @@ final class SessionManager {
 
     /// Call exactly once during `FreeTubeApp.init` or `RootView.onAppear`.
     func bootstrap() async {
-        if let header = store.loadHeader(), !header.isEmpty {
-            client.applyCookies(header)
-            AuthState.shared.status = .loggedIn(displayName: nil)
-            log.info("[session] bootstrap: header found in keychain (length=\(header.count, privacy: .public)) → applied to client, status=.loggedIn")
-        } else {
-            AuthState.shared.status = .loggedOut
-            log.info("[session] bootstrap: no cookies on disk — status=.loggedOut")
-        }
-        // Visitor data is needed even for anonymous video requests. See YouTubeKitClient.ensureVisitorData().
+        // Do not silently reuse legacy cookie-capture sessions. Account sign-in stays
+        // disabled until a supported OAuth/API path replaces this mechanism.
+        try? store.clear()
+        client.clearAuthentication()
+        AuthState.shared.status = .loggedOut
+        log.info("[session] anonymous bootstrap")
+        // Visitor data is needed for anonymous video requests too.
         await client.ensureVisitorData()
         log.info("[session] bootstrap: visitor data ensured")
     }
 
-    func signIn(with header: String) async {
-        log.info("[session] signIn called — header length=\(header.count, privacy: .public)")
-        store.storeHeader(header)
-        client.applyCookies(header)
-        AuthState.shared.status = .loggedIn(displayName: nil)
-        log.info("[session] signIn complete → status=.loggedIn")
-    }
-
-    func signOut() async {
+    func signOut() async throws {
         log.info("[session] signOut called")
-        store.clear()
-        client.applyCookies("")
-        // Drop the visitor token too — if cookies were stale, the token they were paired with may
-        // also be invalid. `ensureVisitorData` below seeds a fresh one for the anonymous session.
-        client.clearVisitorData()
+        var keychainClearFailed = false
+        do {
+            try store.clear()
+        } catch {
+            keychainClearFailed = true
+        }
+        client.clearAuthentication()
+        // Refresh the anonymous visitor token after clearing legacy state.
         await client.ensureVisitorData()
-        // Wipe the local subscriptions cache so the next signed-in user doesn't see the previous
-        // account's channels marked as "subscribed".
+        // Remove account-derived subscription state from the local cache.
         SubscriptionRegistry.shared.clear()
         AuthState.shared.status = .loggedOut
-        log.info("[session] signOut complete → status=.loggedOut")
+        log.info("[session] in-memory sign-out completed")
+        if keychainClearFailed {
+            throw SessionManagerError.couldNotRemoveSavedSession
+        }
     }
 
     /// Called by error-handling layer when 401-equivalent or `cookieExpired` is observed.
     func handleExpiredSession() async {
-        log.error("[session] expired — clearing cookies and routing to login")
-        await signOut()
+        log.error("[session] legacy session signal — clearing saved account state")
+        do {
+            try await signOut()
+        } catch {
+            // The in-memory session is already cleared; keep the failure generic and
+            // avoid exposing Keychain details in logs.
+            log.error("[session] saved session cleanup failed")
+        }
+    }
+}
+
+enum SessionManagerError: LocalizedError {
+    case couldNotRemoveSavedSession
+
+    var errorDescription: String? {
+        "FreeTube signed out, but iOS could not remove the saved session. Restart the app and reset the session before using it again."
     }
 }

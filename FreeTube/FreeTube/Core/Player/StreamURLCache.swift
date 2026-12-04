@@ -37,7 +37,7 @@ actor StreamURLCache {
     func set(videoID: String, formatID: String, url: URL) {
         let key = Key(videoID: videoID, formatID: formatID)
         entries[key] = Entry(url: url, expiresAt: .now.addingTimeInterval(ttl))
-        log.debug("Cached stream URL for \(videoID, privacy: .public)/\(formatID, privacy: .public)")
+        log.debug("Cached stream URL for \(videoID, privacy: .private)/\(formatID, privacy: .private)")
     }
 
     func purge() {

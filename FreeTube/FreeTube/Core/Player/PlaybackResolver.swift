@@ -1,10 +1,9 @@
 import Foundation
 import OSLog
 
-/// CLAUDE.md §7 (amended): every play tap routes through `DownloadManager.ensureDownloaded` so the
-/// resolver always returns a `.localFile` URL. There's no more direct/HLS/composite path because
-/// YouTube's PoT-protected URLs 403 against AVPlayer's segment requests — we'd rather wait for the
-/// download than ship a broken playback experience.
+/// Checks the local cache first, then asks DownloadManager for a file using yt-dlp's standard
+/// extraction policy. If that path fails, PlayerStateManager may try a regular iOS-client stream
+/// URL; no alternate player profiles, account cookies, or access-check workarounds are used.
 ///
 /// The resolver still takes a `videoID` for API stability with the playback pipeline. To enrich
 /// the `DownloadMetadata` xattr we'd want the full `Video` (title, channel, thumbnail) — that's
@@ -18,9 +17,9 @@ final class PlaybackResolver: PlaybackResolving {
     }
 
     func resolve(videoID: String, quality: VideoQuality) async throws -> PlaybackSource {
-        log.info("resolve(\(videoID, privacy: .public)) — checking cache")
+        log.info("resolve request — checking cache")
         if let local = downloads.localFile(for: videoID) {
-            log.info("resolve: cache hit → \(local.path, privacy: .public)")
+            log.info("resolve: local cache hit")
             return .localFile(local)
         }
         // No cache hit and the caller didn't give us the full Video. Build a stub so the SwiftData

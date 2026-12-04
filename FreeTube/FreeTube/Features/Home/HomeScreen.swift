@@ -78,10 +78,8 @@ struct HomeScreen: View {
             .task {
                 if model.sections.isEmpty { await model.load() }
             }
-            // Reload the home feed whenever the auth status flips. After sign-in the
-            // YouTubeModel has cookies attached, so `HomeScreenResponse` returns the user's
-            // personalized feed (subscriptions, watch history hints, etc.) instead of the
-            // anonymous discovery grid.
+            // Reload when session status changes. This Personal Edition stays anonymous, so the
+            // feed always reflects the public response available without account sign-in.
             .onChange(of: AuthState.shared.status, initial: false) { _, _ in
                 Task { await model.refresh() }
             }
@@ -103,7 +101,7 @@ struct HomeScreen: View {
                 EmptyStateView(
                     systemImage: "play.rectangle.on.rectangle",
                     title: "Nothing here yet",
-                    message: "Pull to refresh or sign in to see your home feed."
+                    message: "Pull to refresh. Public recommendations may be unavailable right now."
                 )
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)

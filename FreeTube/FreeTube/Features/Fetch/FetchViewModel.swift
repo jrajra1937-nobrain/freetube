@@ -163,7 +163,7 @@ final class FetchViewModel {
     // MARK: - Internals
 
     private func probe(url: String) {
-        log.info("[FetchVM] probe() called for url=\(url, privacy: .public); cancelling prior task if any")
+        log.info("[FetchVM] probe started; cancelling prior task if any")
         // Cancel any in-flight probe — only the most recent submission matters. The
         // PythonRunner queue itself can't be preempted (CLAUDE.md §15.1), so an old probe
         // will still run on the Python thread to completion; we just discard its result.
@@ -176,7 +176,7 @@ final class FetchViewModel {
             self.log.info("[FetchVM] probe task body starting; calling infoService.probe")
             do {
                 let media = try await infoService.probe(url: url)
-                self.log.info("[FetchVM] infoService.probe returned with \(media.formats.count, privacy: .public) formats")
+                self.log.info("[FetchVM] infoService.probe returned with \(media.formats.count, privacy: .private) formats")
                 try Task.checkCancellation()
                 self.applyDefaults(for: media)
                 self.probeState = .loaded(media)
@@ -186,7 +186,7 @@ final class FetchViewModel {
                 self.log.notice("[FetchVM] probe task cancelled (stale)")
                 // Stale — don't overwrite the newer probe's state.
             } catch {
-                self.log.error("[FetchVM] probe failed surfacing error to UI: \(String(describing: error), privacy: .public)")
+                self.log.error("[FetchVM] probe failed surfacing error to UI: \(String(describing: error), privacy: .private)")
                 self.probeState = .failed(message: Self.userFacingMessage(for: error), url: url)
                 // Still record the URL so the user can re-try from recents without retyping.
                 self.recordRecent(url: url, media: nil)

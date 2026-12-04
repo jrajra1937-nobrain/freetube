@@ -28,7 +28,7 @@ final class LibraryViewModel {
         do {
             library = try await service.fetchLibrary()
         } catch YouTubeServiceError.notAuthenticated {
-            // No cookies / signed-out — the library menu degrades to "sign in" prompts and
+            // No account session — the library menu degrades to unavailable prompts and
             // shouldn't surface a toast for this expected state.
             library = nil
         } catch {

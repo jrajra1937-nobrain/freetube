@@ -16,6 +16,7 @@ import UIKit
 struct RootView: View {
     @Environment(PlayerStateManager.self) private var player
     @State private var selectedTab: Tab = .search
+    @AppStorage("appearanceMode") private var appearanceModeRaw = AppearanceMode.system.rawValue
     /// Direct observation of the shared download manager — no AsyncStream subscription needed since
     /// `DownloadManager` is itself `@Observable`. Both this view (for the badge) and `DownloadsScreen`
     /// (for the list) read the same source of truth.
@@ -64,6 +65,7 @@ struct RootView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                 .tag(Tab.settings)
         }
+        .preferredColorScheme(AppearanceMode(rawValue: appearanceModeRaw)?.colorScheme)
         .popup(
             isBarPresented: $player.miniPlayerVisible,
             isPopupOpen: $player.fullScreenPresented
@@ -264,20 +266,20 @@ struct PopupContentWrapper: View {
             // Pump the mirrored state whenever any input changes. iOS 17's @Observable observation
             // makes these `onChange` fire reliably even though SwiftUI's modifier diffing wouldn't.
             .onChange(of: player.elapsed, initial: true) { old, new in
-                // Self.log.debug("onChange.elapsed old=\(old, privacy: .public) new=\(new, privacy: .public)")
+                // Self.log.debug("onChange.elapsed old=\(old, privacy: .private) new=\(new, privacy: .private)")
                 refreshProgress(trigger: "elapsed")
             }
             .onChange(of: player.duration) { old, new in
-                // Self.log.debug("onChange.duration old=\(old, privacy: .public) new=\(new, privacy: .public)")
+                // Self.log.debug("onChange.duration old=\(old, privacy: .private) new=\(new, privacy: .private)")
                 refreshProgress(trigger: "duration")
             }
             .onChange(of: player.loadState, initial: true) { old, new in
-                // Self.log.info("onChange.loadState old=\(String(describing: old), privacy: .public) new=\(String(describing: new), privacy: .public)")
+                // Self.log.info("onChange.loadState old=\(String(describing: old), privacy: .private) new=\(String(describing: new), privacy: .private)")
                 refreshProgress(trigger: "loadState")
                 subtitleText = computedSubtitle
             }
             .onChange(of: player.currentVideo?.id, initial: true) { old, new in
-                // Self.log.info("onChange.video old=\(old ?? "nil", privacy: .public) new=\(new ?? "nil", privacy: .public)")
+                // Self.log.info("onChange.video old=\(old ?? "nil", privacy: .private) new=\(new ?? "nil", privacy: .private)")
                 subtitleText = computedSubtitle
             }
     }
@@ -285,7 +287,7 @@ struct PopupContentWrapper: View {
     private func refreshProgress(trigger: String) {
         let next = Self.progress(for: player)
         let changed = abs(next - progress) > 0.001
-        // Self.log.debug("refreshProgress[\(trigger, privacy: .public)] prev=\(self.progress, privacy: .public) next=\(next, privacy: .public) changed=\(changed, privacy: .public)")
+        // Self.log.debug("refreshProgress[\(trigger, privacy: .private)] prev=\(self.progress, privacy: .private) next=\(next, privacy: .private) changed=\(changed, privacy: .private)")
         if changed {
             progress = next
         }

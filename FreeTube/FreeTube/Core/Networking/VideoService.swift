@@ -28,10 +28,6 @@ protocol VideoServicing: Sendable {
     func fetchInfo(id: String) async throws -> VideoInfo
     func fetchInfoWithFormats(id: String) async throws -> VideoInfoWithFormats
     func fetchMoreInfo(id: String) async throws -> VideoInfo
-    /// Alternate fetch using the `TVHTML5_SIMPLY_EMBEDDED_PLAYER` client — same response shape
-    /// as `fetchInfo`, but the returned per-format URLs aren't PoT-protected. Used by the resolver
-    /// as a fallback when the iOS client gives us only PoT-locked adaptive streams.
-    func fetchInfoViaTVHTML5(id: String) async throws -> VideoInfo
 }
 
 /// Wraps `VideoInfosResponse`, `VideoInfosWithDownloadFormatsResponse`, `MoreVideoInfosResponse`.
@@ -44,7 +40,7 @@ final class VideoService: VideoServicing {
     }
 
     func fetchInfo(id: String) async throws -> VideoInfo {
-        log.info("fetchInfo[IOS] start id=\(id, privacy: .public)")
+        log.info("fetchInfo[IOS] start id=\(id, privacy: .private)")
         // `VideoInfosResponse` requires a `visitorData` token. Bootstrap may not have completed yet
         // if the user taps a video immediately on launch; ensureVisitorData no-ops when one's already set.
         await client.ensureVisitorData()
@@ -54,34 +50,17 @@ final class VideoService: VideoServicing {
                 data: [.query: id]
             )
             let info = Self.videoInfo(from: response, id: id, recommended: [])
-            log.info("fetchInfo[IOS] ok id=\(id, privacy: .public) hls=\(info.streamingURL != nil, privacy: .public) formats=\(info.formats.count, privacy: .public)")
+            log.info("fetchInfo[IOS] ok id=\(id, privacy: .private) hls=\(info.streamingURL != nil, privacy: .private) formats=\(info.formats.count, privacy: .private)")
             return info
         } catch {
-            log.error("fetchInfo[IOS] FAILED id=\(id, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("fetchInfo[IOS] FAILED id=\(id, privacy: .private): \(String(describing: error), privacy: .private)")
             await Self.clearSessionIfLoginRequired(error)
             throw YouTubeServiceError.network(error)
         }
     }
 
-    func fetchInfoViaTVHTML5(id: String) async throws -> VideoInfo {
-        log.info("fetchInfo[TVHTML5] start id=\(id, privacy: .public)")
-        await client.ensureVisitorData()
-        do {
-            let response = try await VideoInfosResponse.sendThrowingRequest(
-                youtubeModel: client.tvHtmlModel,
-                data: [.query: id]
-            )
-            let info = Self.videoInfo(from: response, id: id, recommended: [])
-            log.info("fetchInfo[TVHTML5] ok id=\(id, privacy: .public) hls=\(info.streamingURL != nil, privacy: .public) formats=\(info.formats.count, privacy: .public)")
-            return info
-        } catch {
-            log.error("fetchInfo[TVHTML5] FAILED id=\(id, privacy: .public): \(String(describing: error), privacy: .public)")
-            throw YouTubeServiceError.network(error)
-        }
-    }
-
     func fetchInfoWithFormats(id: String) async throws -> VideoInfoWithFormats {
-        log.info("Fetching video info+formats \(id, privacy: .public)")
+        log.info("Fetching video info+formats \(id, privacy: .private)")
         do {
             let response = try await VideoInfosWithDownloadFormatsResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -91,14 +70,14 @@ final class VideoService: VideoServicing {
             let formats = (response.defaultFormats + response.downloadFormats).map(Mappers.format(from:))
             return VideoInfoWithFormats(info: info, formats: formats)
         } catch {
-            log.error("VideoInfosWithDownloadFormatsResponse failed: \(String(describing: error), privacy: .public)")
+            log.error("VideoInfosWithDownloadFormatsResponse failed: \(String(describing: error), privacy: .private)")
             await Self.clearSessionIfLoginRequired(error)
             throw YouTubeServiceError.streamExtractionFailed
         }
     }
 
     func fetchMoreInfo(id: String) async throws -> VideoInfo {
-        log.info("Fetching more video info \(id, privacy: .public)")
+        log.info("Fetching more video info \(id, privacy: .private)")
         do {
             let response = try await MoreVideoInfosResponse.sendThrowingRequest(
                 youtubeModel: client.model,
@@ -137,8 +116,8 @@ final class VideoService: VideoServicing {
 
     // MARK: - Cookie hygiene
 
-    /// If the failure looks like YouTube rejecting a stale auth blob, wipe the cookies in Keychain
-    /// + `YouTubeModel`. The next user attempt will run anonymously and should succeed. We catch
+    /// If the failure indicates that account data is unavailable, clear legacy Keychain state
+    /// and reset the client. Requests continue anonymously. We catch
     /// `LOGIN_REQUIRED` and `UNPLAYABLE` strings emitted by `VideoInfosResponse.decodeJSON`'s guards.
     private static func clearSessionIfLoginRequired(_ error: Error) async {
         let description = String(describing: error)

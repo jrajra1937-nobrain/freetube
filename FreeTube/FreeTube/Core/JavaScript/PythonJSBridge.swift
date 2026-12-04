@@ -134,7 +134,7 @@ nonisolated enum PythonJSBridge {
             coreJS = try EJSResources.core()
             libJS = try EJSResources.lib()
         } catch {
-            log.error("EJS resources not found — skipping yt_dlp_ejs shim: \(String(describing: error), privacy: .public)")
+            log.error("EJS resources not found — skipping yt_dlp_ejs shim: \(String(describing: error), privacy: .private)")
             return
         }
 
@@ -146,7 +146,7 @@ nonisolated enum PythonJSBridge {
         builtins.__ft_ejs_version__ = PythonObject(EJSResources.version)
 
         runSimpleString(ejsPackageShimPython)
-        log.info("yt_dlp_ejs shim installed (core=\(coreJS.count) bytes, lib=\(libJS.count) bytes, version=\(EJSResources.version, privacy: .public))")
+        log.info("yt_dlp_ejs shim installed (core=\(coreJS.count) bytes, lib=\(libJS.count) bytes, version=\(EJSResources.version, privacy: .private))")
     }
 
     /// Python that builds `yt_dlp_ejs`, `yt_dlp_ejs.yt`, and `yt_dlp_ejs.yt.solver` as
@@ -254,7 +254,7 @@ nonisolated enum PythonJSBridge {
         let fakePathPyLiteral = "'\(fakeDenoPath)'"
         let py = popenExtensionPython.replacingOccurrences(of: "__FAKE_DENO_PATH__", with: fakePathPyLiteral)
         runSimpleString(py)
-        log.info("Pop class extended with deno handler (path=\(fakeDenoPath, privacy: .public))")
+        log.info("Pop class extended with deno handler (path=\(fakeDenoPath, privacy: .private))")
     }
 
     private static let popenExtensionPython = """

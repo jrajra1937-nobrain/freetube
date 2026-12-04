@@ -1,6 +1,6 @@
 # FreeTube
 
-A native SwiftUI YouTube client for iOS. Cookie-based auth, AVPlayer playback, offline downloads, no Google API key.
+A native SwiftUI YouTube client for iOS. Public browsing, AVPlayer playback, and local downloads are being prepared for a personal iPhone build. Google sign-in is disabled until an official OAuth/API flow is implemented and audited.
 
 For personal use, sideload, or TestFlight only — **not** for public App Store submission.
 
@@ -89,26 +89,39 @@ If you do not agree with these terms, do not install or use this software.
 | Area | Status |
 |---|---|
 | Home / Search / Video detail | ✓ |
-| Login (Google cookies via WKWebView) | ✓ |
-| Subscriptions / Library / History | ✓ |
-| Channel screen / Playlist screen | ✓ |
-| Like / dislike / save-to-playlist | ✓ |
-| Comments (read / write / reply / rate / translate) | ✓ |
-| Background audio + lock-screen controls + AirPlay + PiP | ✓ |
-| Downloads (user-initiated + implicit during playback) | ✓ |
-| Three-tier playback fallback for PoT-locked content | ✓ |
-| "Link" tab — universal downloader for ~2,000 sites via yt-dlp | ✓ |
-| Localization: en / es / ru / fr / de | ✓ |
+| Google account login | Disabled pending official OAuth/API implementation |
+| Subscriptions / Library / History | Source present; account access disabled |
+| Channel screen / Playlist screen | Source present; account actions may be unavailable |
+| Like / dislike / save-to-playlist | Source present; account access disabled |
+| Comments | Read-only; writes require an unavailable sign-in flow |
+| Background audio / lock-screen / AirPlay / PiP | Source present; requires device validation |
+| Downloads | yt-dlp default access policy; transfers do not resume after app termination |
+| HLS / progressive playback | Standard iOS player endpoint only; access failures are not bypassed |
+| "Link" tab — yt-dlp media resolver | Source present; site/content access remains conditional |
+| Localization: en / es / ru / fr / de | Source catalog present; full UI verification pending |
 | CarPlay | ✗ |
 | Chromecast | ✗ (out of scope) |
 
 ---
 
+## Personal Edition development
+
+This checkout is a personal iPhone build in progress. GitHub Actions run [#11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) passed on Xcode 26.2: all three playback-resolver XCTest cases, Release simulator and device ARM64 builds, and unsigned IPA packaging. The IPA is not signed and must be signed by a legitimate tool before installation; no iPhone installation or playback validation is claimed.
+
+The upstream embedded Google sign-in and cookie capture have been disabled. Account features require a reviewed official OAuth/API implementation. The playback pipeline no longer selects alternate player profiles or keeps formats marked as requiring missing proof-of-origin tokens. Read [the security review](docs/SECURITY.md) before considering account sign-in. Progress and evidence are tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+- [Architecture and upstream audit](docs/ARCHITECTURE.md)
+- [Installation](docs/INSTALLATION.md)
+- [Security](docs/SECURITY.md)
+- [Figma handoff](docs/FIGMA.md) · [Open the Figma design](https://www.figma.com/design/7mKy3p7ZwvknXS1nHtOtQI)
+- [Testing](docs/TESTING.md)
+- [Maintenance](docs/MAINTENANCE.md)
+
 ## Requirements
 
-- Xcode 15 or later
+- Xcode 26.2 or later for the current project/workflow; earlier versions are not verified
 - iOS 17.0 or later (real device recommended — Python / yt-dlp work, but Simulator can be flaky for ffmpeg-heavy paths)
-- A Google account (or family-managed account); login is performed inside the app via a WebView
+- A Google account is not required for public content. Account features remain unavailable while sign-in is disabled.
 
 ---
 
@@ -134,7 +147,7 @@ SwiftUI Views
    ↓ async / await
 Services (Core/Networking/*)        ←  one Service per YouTubeKit response family
    ↓
-YouTubeKitClient (cookies + visitor data)  +  DownloadManager (yt-dlp + ffmpeg)
+YouTubeKitClient (anonymous visitor state; no persisted account cookies) + DownloadManager (yt-dlp + ffmpeg)
    ↓
 b5i/YouTubeKit  +  kewlbear/YoutubeDL-iOS  +  FFmpegSupport
 ```
@@ -154,7 +167,7 @@ See `CLAUDE.md` § 6 for the exact mapping from YouTubeKit response types to ser
 | Layer | Library |
 |---|---|
 | UI | SwiftUI (`@Observable`, iOS 17+) |
-| YouTube API | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — cookie-based, no API key |
+| YouTube client | [`b5i/YouTubeKit`](https://github.com/b5i/YouTubeKit) — used anonymously in this Personal Edition |
 | Stream extraction | [`kewlbear/YoutubeDL-iOS`](https://github.com/kewlbear/YoutubeDL-iOS) (yt-dlp via PythonKit) |
 | In-process ffmpeg | `FFmpegSupport` |
 | Playback | `AVFoundation` / `AVKit` (`AVQueuePlayer`, `AVPlayerViewController`, `AVPictureInPictureController`) |
@@ -169,7 +182,7 @@ See `CLAUDE.md` § 6 for the exact mapping from YouTubeKit response types to ser
 
 ## Playback pipeline
 
-Playback has three independent tiers. Whichever succeeds first wins.
+Playback first uses yt-dlp's default YouTube extraction policy and then the standard iOS player endpoint. Alternate client profiles are not used to avoid service access checks. Playback may fail for content the service does not provide to this client.
 
 ```
 User taps a video
@@ -181,26 +194,17 @@ User taps a video
 │   Mux video+audio in Swift via FFmpegRunner (-c copy)       │
 │   Persists metadata to file xattrs (DownloadsStore)         │
 └─────────────────────────────────────────────────────────────┘
-        │   fails (PoT, n-cipher, 403)
+        │   if no file is produced
         ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Tier 2: YouTubeKit progressive/adaptive → local mp4         │
-│   TVHTML5 client → direct URLs (PoT-exempt)                 │
-│   or player.js scrape → cipher-decoded URLs                 │
-│   URLSession download + ffmpeg -c copy mux                  │
-│   Persists metadata to file xattrs                          │
-└─────────────────────────────────────────────────────────────┘
-        │   fails
-        ▼
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 3: AVPlayer streaming (no local file)                  │
-│   iOS HLS → iOS progressive → TVHTML5 HLS → TVHTML5 progressive │
-│   AVPlayer streams the URL directly                         │
+│ Standard iOS player endpoint                                │
+│   HLS or returned progressive formats                       │
+│   No alternate player profile or access-check workaround    │
 │   Not persisted, not offline-playable                       │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-For most videos, tier 1 wins and you get an offline file. For YouTube's PoT-locked / n-cipher-locked content (kids and family videos most often), tier 1 and 2 fail and tier 3 streams the HLS manifest.
+The source paths above are not yet validated in CI or on an iPhone. Content availability and background playback are conditional on service responses and applicable account/content permissions.
 
 ---
 
@@ -220,17 +224,9 @@ The `+faststart` post-pass crashes on concurrent calls (`EXC_BAD_ACCESS` in `ff_
 
 When yt-dlp's Python side calls `subprocess.Popen.communicate` against ffmpeg, the call never returns — `longjmp` tears through the Python interpreter stack. We pass `--ffmpeg-location /dev/null/no-ffmpeg` so yt-dlp fails fast at probe time instead of hanging, then mux ourselves with direct `FFmpegSupport.ffmpeg(...)` calls.
 
-### YouTube's PoT and n-cipher
+### Account sign-in stays disabled
 
-YouTube has been enforcing Proof-of-Origin Tokens and rotating the `n`-parameter cipher in player.js every 2-8 weeks. We solve the **n-cipher in-process** by faking a `deno` runtime to yt-dlp via JavaScriptCore — see CLAUDE.md §15.11 for the bridge architecture. **PoT** still requires Play-Integrity / DroidGuard attestation which a JS runtime can't provide; tier 3 streaming is the user-facing safety net for PoT-locked content.
-
-### Cookie de-duplication prefers `.youtube.com`
-
-Post-login, Apple's `WKHTTPCookieStore` returns identical cookies under both `.youtube.com` and `.google.com` scopes. YouTube only accepts the `.youtube.com` value. `CookieStore.dedupe` enforces that — length-based tiebreaking failed in practice (both scopes were 12 chars).
-
-### Login WebView must use an ephemeral data store
-
-`WKWebsiteDataStore.default()` reuses prior sessions and captures stale cookies. Login flow uses `.nonPersistent()`.
+The upstream WKWebView cookie-capture implementation was removed. The app clears the legacy saved cookie at startup and has no Google sign-in. Any future account flow must use a reviewed official OAuth/API approach.
 
 ### `SubscriptionRegistry` reconciles YouTubeKit's gaps
 
@@ -248,13 +244,12 @@ Use `removeAllItems()` + `insert(_:after:)`. The `loadItem` helper does this cor
 
 ## Authentication
 
-1. `LoginScreen` shows a `WKWebView` against `accounts.google.com` using an **ephemeral** `WKWebsiteDataStore`.
-2. After redirect to `youtube.com`, the cookies are read, de-duplicated (prefer `.youtube.com` scope), serialized to a Cookie-header string, and stored in Keychain.
-3. `SessionManager.bootstrap()` reloads them at every app launch.
-4. Required cookies: `SAPISID`, `__Secure-3PAPISID`, `LOGIN_INFO`, `SID`, `HSID`, `SSID`, `APISID`. All must be present for `.loggedIn`.
-5. On expiry / 401: Keychain is wiped, `AuthState.loggedOut` is set, root routes to Login.
-
-Cookies typically last 1-2 weeks of inactivity. There is no refresh mechanism — YouTube doesn't expose one for cookie-based clients.
+This Personal Edition does not provide account sign-in. The former embedded Google login and
+cookie-capture flow was removed. Startup and session reset attempt to delete the legacy Keychain
+item, clear YouTubeKit's in-memory cookie state, and continue anonymously. App-owned channel
+fallback, HLS, and direct-download URL sessions disable automatic cookie handling. Account-only
+operations remain unavailable; public content depends on what the service returns. See
+[`docs/SECURITY.md`](docs/SECURITY.md) for the source audit and remaining risks.
 
 ---
 
@@ -293,10 +288,10 @@ To add a string: use `String(localized:)` / `LocalizedStringKey` in code, build 
 
 Honest list:
 
-- **Doesn't bypass YouTube's PoT enforcement.** Affected content streams via HLS instead of downloading. (N-cipher *is* solved in-process via the JSC bridge.)
+- **Doesn't bypass YouTube's content or access checks.** Unsupported or restricted streams fail rather than switching to an exempt player profile.
 - **Doesn't attempt App Store distribution.** Sideload, TestFlight, or personal use only.
 - **Doesn't include analytics, telemetry, or remote logging.** Everything goes to `os.Logger`.
-- **Doesn't have a refresh-token flow.** Cookies expire, you re-login.
+- **Doesn't currently offer Google account sign-in.**
 - **Doesn't support Chromecast / Google Cast.** AirPlay only.
 - **Doesn't have CarPlay** yet.
 

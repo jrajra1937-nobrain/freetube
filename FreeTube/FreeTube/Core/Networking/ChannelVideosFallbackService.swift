@@ -22,12 +22,10 @@ import OSLog
 @available(iOS 17.0, *)
 final class ChannelVideosFallbackService: Sendable {
     private let session: URLSession
-    private let client: YouTubeKitClient
     private let state = State()
     private let log = AppLog(subsystem: "com.leshko.freetube", category: "ChannelVideosFallback")
 
-    init(client: YouTubeKitClient = .shared, session: URLSession = .shared) {
-        self.client = client
+    init(session: URLSession = .shared) {
         self.session = session
     }
 
@@ -94,13 +92,10 @@ final class ChannelVideosFallbackService: Sendable {
         request.setValue("https://www.youtube.com", forHTTPHeaderField: "Origin")
         request.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
-        let cookies = client.cookies
-        if !cookies.isEmpty {
-            request.setValue(cookies, forHTTPHeaderField: "Cookie")
-        }
+        request.httpShouldHandleCookies = false
         request.httpBody = body
 
-        log.info("[channel-fallback] POST browse kind=\(kind, privacy: .public) channelID=\(channelID, privacy: .public)")
+        log.info("[channel-fallback] POST browse kind=\(kind, privacy: .private) channelID=\(channelID, privacy: .private)")
 
         let (data, response): (Data, URLResponse)
         do {
@@ -109,7 +104,7 @@ final class ChannelVideosFallbackService: Sendable {
             throw YouTubeServiceError.network(error)
         }
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            log.error("[channel-fallback] HTTP \(http.statusCode, privacy: .public) kind=\(kind, privacy: .public) for \(channelID, privacy: .public)")
+            log.error("[channel-fallback] HTTP \(http.statusCode, privacy: .private) kind=\(kind, privacy: .private) for \(channelID, privacy: .private)")
             throw YouTubeServiceError.network(NSError(domain: "ChannelVideosFallback", code: http.statusCode))
         }
 
@@ -117,12 +112,12 @@ final class ChannelVideosFallbackService: Sendable {
         do {
             root = try JSONSerialization.jsonObject(with: data)
         } catch {
-            log.error("[channel-fallback] JSON parse failed kind=\(kind, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("[channel-fallback] JSON parse failed kind=\(kind, privacy: .private): \(String(describing: error), privacy: .private)")
             throw YouTubeServiceError.decoding(error)
         }
 
         let result = decode(root)
-        log.info("[channel-fallback] decoded kind=\(kind, privacy: .public) videos=\(result.videos.count, privacy: .public) hasContinuation=\(result.continuation != nil, privacy: .public)")
+        log.info("[channel-fallback] decoded kind=\(kind, privacy: .private) videos=\(result.videos.count, privacy: .private) hasContinuation=\(result.continuation != nil, privacy: .private)")
         return result
     }
 

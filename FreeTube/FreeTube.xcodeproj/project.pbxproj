@@ -10,7 +10,6 @@
 		AC591D782FB9E26E009EE538 /* YouTubeKit in Frameworks */ = {isa = PBXBuildFile; productRef = AC591D772FB9E26E009EE538 /* YouTubeKit */; };
 		AC591D892FB9E2BE009EE538 /* YoutubeDL in Frameworks */ = {isa = PBXBuildFile; productRef = AC591D882FB9E2BE009EE538 /* YoutubeDL */; };
 		AC591DA82FB9E35C009EE538 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = AC591DA72FB9E35C009EE538 /* Kingfisher */; };
-		AC591DAB2FB9E36D009EE538 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = AC591DAA2FB9E36D009EE538 /* KeychainAccess */; };
 		AC591E152FB9F181009EE538 /* LNPopupUI in Frameworks */ = {isa = PBXBuildFile; productRef = AC591E142FB9F181009EE538 /* LNPopupUI */; };
 		AC591E182FB9F2D7009EE538 /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = AC591E142FB9F181009EE538 /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		AC591F022FB9F300009EE538 /* FFmpeg-iOS-Support in Frameworks */ = {isa = PBXBuildFile; productRef = AC591F012FB9F300009EE538 /* FFmpeg-iOS-Support */; };
@@ -33,6 +32,7 @@
 
 /* Begin PBXFileReference section */
 		AC591D232FB9BEE5009EE538 /* FreeTube.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FreeTube.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B74000012FB9BEE7009EE538 /* FreeTubeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FreeTubeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -54,6 +54,11 @@
 			path = FreeTube;
 			sourceTree = "<group>";
 		};
+		B74000022FB9BEE7009EE538 /* FreeTubeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FreeTubeTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,7 +67,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				AC591E152FB9F181009EE538 /* LNPopupUI in Frameworks */,
-				AC591DAB2FB9E36D009EE538 /* KeychainAccess in Frameworks */,
 				AC591DA82FB9E35C009EE538 /* Kingfisher in Frameworks */,
 				AC591D892FB9E2BE009EE538 /* YoutubeDL in Frameworks */,
 				AC591D782FB9E26E009EE538 /* YouTubeKit in Frameworks */,
@@ -73,11 +77,19 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 
+		B74000052FB9BEE7009EE538 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
 /* Begin PBXGroup section */
 		AC591D1A2FB9BEE5009EE538 = {
 			isa = PBXGroup;
 			children = (
 				AC591D252FB9BEE5009EE538 /* FreeTube */,
+				B74000022FB9BEE7009EE538 /* FreeTubeTests */,
 				AC591D242FB9BEE5009EE538 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -86,6 +98,7 @@
 			isa = PBXGroup;
 			children = (
 				AC591D232FB9BEE5009EE538 /* FreeTube.app */,
+				B74000012FB9BEE7009EE538 /* FreeTubeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -114,7 +127,6 @@
 				AC591D772FB9E26E009EE538 /* YouTubeKit */,
 				AC591D882FB9E2BE009EE538 /* YoutubeDL */,
 				AC591DA72FB9E35C009EE538 /* Kingfisher */,
-				AC591DAA2FB9E36D009EE538 /* KeychainAccess */,
 				AC591E142FB9F181009EE538 /* LNPopupUI */,
 				AC591F012FB9F300009EE538 /* FFmpeg-iOS-Support */,
 				AC5924CD2FBB5F2B009EE538 /* SwimplyPlayIndicator */,
@@ -122,6 +134,22 @@
 			productName = FreeTube;
 			productReference = AC591D232FB9BEE5009EE538 /* FreeTube.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B74000032FB9BEE7009EE538 /* FreeTubeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B74000072FB9BEE7009EE538 /* Build configuration list for PBXNativeTarget "FreeTubeTests" */;
+			buildPhases = (
+				B74000042FB9BEE7009EE538 /* Sources */,
+				B74000052FB9BEE7009EE538 /* Frameworks */,
+				B74000062FB9BEE7009EE538 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (B740000A2FB9BEE7009EE538 /* PBXTargetDependency */,);
+			fileSystemSynchronizedGroups = (B74000022FB9BEE7009EE538 /* FreeTubeTests */,);
+			name = FreeTubeTests;
+			productName = FreeTubeTests;
+			productReference = B74000012FB9BEE7009EE538 /* FreeTubeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -135,6 +163,10 @@
 				TargetAttributes = {
 					AC591D222FB9BEE5009EE538 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					B74000032FB9BEE7009EE538 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = AC591D222FB9BEE5009EE538;
 					};
 				};
 			};
@@ -153,7 +185,6 @@
 				AC591D762FB9E26E009EE538 /* XCRemoteSwiftPackageReference "YouTubeKit" */,
 				AC591D872FB9E2BE009EE538 /* XCRemoteSwiftPackageReference "YoutubeDL-iOS" */,
 				AC591DA62FB9E35C009EE538 /* XCRemoteSwiftPackageReference "Kingfisher" */,
-				AC591DA92FB9E36D009EE538 /* XCRemoteSwiftPackageReference "keychainaccess" */,
 				AC591E132FB9F181009EE538 /* XCRemoteSwiftPackageReference "LNPopupUI" */,
 				AC591F002FB9F300009EE538 /* XCRemoteSwiftPackageReference "FFmpeg-iOS-Support" */,
 				AC5924CC2FBB5F2B009EE538 /* XCRemoteSwiftPackageReference "SwimplyPlayIndicator" */,
@@ -164,6 +195,7 @@
 			projectRoot = "";
 			targets = (
 				AC591D222FB9BEE5009EE538 /* FreeTube */,
+				B74000032FB9BEE7009EE538 /* FreeTubeTests */,
 			);
 		};
 /* End PBXProject section */
@@ -178,6 +210,13 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+		B74000062FB9BEE7009EE538 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
 /* Begin PBXSourcesBuildPhase section */
 		AC591D1F2FB9BEE5009EE538 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -187,6 +226,31 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+		B74000042FB9BEE7009EE538 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* Begin PBXContainerItemProxy section */
+		B74000082FB9BEE7009EE538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AC591D1B2FB9BEE5009EE538 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC591D222FB9BEE5009EE538;
+			remoteInfo = FreeTube;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		B740000A2FB9BEE7009EE538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC591D222FB9BEE5009EE538 /* FreeTube */;
+			targetProxy = B74000082FB9BEE7009EE538 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AC591D2C2FB9BEE7009EE538 /* Debug */ = {
@@ -399,6 +463,36 @@
 			};
 			name = Release;
 		};
+		B740000B2FB9BEE7009EE538 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leshko.freetube.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FreeTube.app/FreeTube";
+			};
+			name = Debug;
+		};
+		B740000C2FB9BEE7009EE538 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leshko.freetube.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FreeTube.app/FreeTube";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -420,6 +514,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		B74000072FB9BEE7009EE538 /* Build configuration list for PBXNativeTarget "FreeTubeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B740000B2FB9BEE7009EE538 /* Debug */,
+				B740000C2FB9BEE7009EE538 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -427,8 +530,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/b5i/YouTubeKit";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = revision;
+				revision = 236264622aee6f60b6dd7731a629cc4be3f34bc1;
 			};
 		};
 		AC591D872FB9E2BE009EE538 /* XCRemoteSwiftPackageReference "YoutubeDL-iOS" */ = {
@@ -445,14 +548,6 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 8.9.0;
-			};
-		};
-		AC591DA92FB9E36D009EE538 /* XCRemoteSwiftPackageReference "keychainaccess" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/kishikawakatsumi/keychainaccess";
-			requirement = {
-				branch = master;
-				kind = branch;
 			};
 		};
 		AC591E132FB9F181009EE538 /* XCRemoteSwiftPackageReference "LNPopupUI" */ = {
@@ -496,11 +591,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AC591DA62FB9E35C009EE538 /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
-		};
-		AC591DAA2FB9E36D009EE538 /* KeychainAccess */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AC591DA92FB9E36D009EE538 /* XCRemoteSwiftPackageReference "keychainaccess" */;
-			productName = KeychainAccess;
 		};
 		AC591E142FB9F181009EE538 /* LNPopupUI */ = {
 			isa = XCSwiftPackageProductDependency;

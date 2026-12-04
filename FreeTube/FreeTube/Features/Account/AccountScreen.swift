@@ -4,7 +4,6 @@ import Kingfisher
 @available(iOS 17.0, *)
 struct AccountScreen: View {
     @State private var model = AccountViewModel()
-    @State private var showingLogin = false
 
     var body: some View {
         NavigationStack {
@@ -38,13 +37,10 @@ struct AccountScreen: View {
                     }
                 } else {
                     Section {
-                        Button {
-                            showingLogin = true
-                        } label: {
-                            Label("Sign in to YouTube", systemImage: "person.crop.circle.badge.plus")
-                        }
+                        Label("Google sign-in is unavailable", systemImage: "lock.shield")
+                            .foregroundStyle(.secondary)
                     } footer: {
-                        Text("FreeTube uses a `WKWebView` to capture cookies. They are stored only in the Keychain.")
+                        Text("This version has no account sign-in. The older embedded Google sign-in flow captured session cookies and has been removed. Public content remains available anonymously.")
                     }
                 }
 
@@ -68,10 +64,6 @@ struct AccountScreen: View {
             }
             .navigationTitle("Account")
             .task { await model.load() }
-            .sheet(isPresented: $showingLogin) {
-                LoginScreen()
-                    .onDisappear { Task { await model.load() } }
-            }
             .errorToast(Bindable(model).errorState)
         }
     }

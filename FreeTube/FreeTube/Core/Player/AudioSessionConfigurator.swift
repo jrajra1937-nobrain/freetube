@@ -18,7 +18,7 @@ enum AudioSessionConfigurator {
             try session.setActive(true, options: [])
             log.info("Audio session configured for .playback/.moviePlayback")
         } catch {
-            log.error("Failed to configure audio session: \(String(describing: error), privacy: .public)")
+            log.error("Failed to configure audio session: \(String(describing: error), privacy: .private)")
         }
     }
 }

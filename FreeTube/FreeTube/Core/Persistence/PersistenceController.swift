@@ -23,7 +23,7 @@ enum PersistenceController {
         do {
             return try ModelContainer(for: schema, configurations: [config])
         } catch {
-            log.fault("Failed to construct ModelContainer: \(String(describing: error), privacy: .public)")
+            log.fault("Failed to construct ModelContainer: \(String(describing: error), privacy: .private)")
             fatalError("Unable to create ModelContainer: \(error)")
         }
     }()
