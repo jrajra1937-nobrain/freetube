@@ -4,18 +4,18 @@ Updated: 2026-12-03
 
 ## Overall: 40% (tests, simulator/device builds, and unsigned IPA verified in GitHub Actions; physical installation and full design integration remain)
 
-The weighted estimate is a progress marker, not a claim that the app is ready for installation. GitHub Actions run [#11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) passed on commit `e24ae4c2b7ad4caa2b667dafbba82cf5dcf18cd5`: all three playback-resolver tests passed, followed by Release builds for iOS Simulator and device ARM64 and unsigned IPA packaging. The app has not been signed, installed on an iPhone, or tested with real media on the user's iPhone 13.
+The weighted estimate is a progress marker, not a claim that the app is ready for installation. Latest validation is GitHub Actions run [#18](https://github.com/jrajra1937-nobrain/freetube/actions/runs/47232445885) on commit `e9a68f26c3fc2fee36ab732bf80f8cdf331a2a58`: all three playback-resolver tests passed, followed by Release builds for iOS Simulator and device ARM64 and unsigned IPA packaging on macOS 15 / Xcode 26.2. The app has not been signed, installed on an iPhone, or tested with real media on the user's iPhone 13.
 
 | Milestone | Weight | Status | Evidence |
 |---|---:|---|---|
 | Repository audit | 10% | In progress | Baseline, project, auth, player, persistence, packages, and workflow reviewed; runtime and supply-chain review remains |
-| Compilation | 15% | Complete | GitHub Actions run #11 passed package resolution and Release simulator/device ARM64 builds on `macos-26` / Xcode 26.2 |
+| Compilation | 15% | Complete | GitHub Actions run #18 passed package resolution and Release simulator/device ARM64 builds on `macos-15` / Xcode 26.2 |
 | iPhone installation | 15% | Waiting on owner/device | No Apple signing credentials or iPhone available to this workspace; unsigned IPA only |
 | Player validation | 15% | Source only | AVFoundation components found; no iPhone runtime tests |
 | Authentication/security | 10% | In progress | Credential capture removed, private log fields redacted, unused background-task scaffold and Keychain package removed, and YouTubeKit revision pinned; broader source/runtime audit remains |
 | Design Figma | 10% | Complete | Connected Figma file contains 14 iPhone frames, editable color/layout variables, reusable components, and loading/empty/error/success states |
 | SwiftUI integration | 15% | In progress | Accent color, unavailable account-action states, video detail actions, and system/light/dark appearance are wired; full layout integration remains |
-| Tests and delivery | 10% | In progress | Three mocked playback resolver tests pass; signing and installation remain |
+| Tests and delivery | 10% | In progress | Three mocked playback resolver tests pass in run #18; signing and installation remain |
 
 ## Completed this turn
 
@@ -32,7 +32,8 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 - Corrected the XCTest product type and Xcode scheme. CI run #11 now discovers and runs the tests.
 - Added the Figma settings appearance control and connected it to the app-wide color scheme.
 - Removed the legacy YouTube cookie injection API and cookie-domain helper. App-owned channel fallback, HLS, and direct-download URL requests now explicitly disable cookie handling; startup/sign-out clear legacy cookies and visitor state.
-- Updated account and empty-state copy to explain anonymous-only behavior. `git diff --check` passes; this Windows workspace has no Swift/Xcode toolchain, so the latest source changes still need GitHub Actions validation.
+- Updated account and empty-state copy to explain anonymous-only behavior. README and developer guidance now match anonymous-only requests and allowed playback paths.
+- Prevented new pushes from cancelling in-progress CI, isolated stale queued runs, and moved CI to macOS 15 after macOS 26 runs stayed queued. Run #18 passed all three tests, both Release builds, and unsigned IPA upload; the workflow artifact is available for signing.
 
 ## Outstanding
 
@@ -40,7 +41,7 @@ The weighted estimate is a progress marker, not a claim that the app is ready fo
 - Integrate the remaining Figma screen layouts and states into SwiftUI.
 - Expand XCTest coverage beyond the initial three resolver cases.
 - Account-only writes need an officially supported sign-in flow; keep them disabled until that design is available and reviewed.
-- Verify current official sideload, Windows ARM64 and Apple free-signing requirements before installation.
+- Review current sideload, Windows ARM64 and Apple signing requirements before installation.
 - Validate media behavior on the actual iPhone 13.
 
 ## Changed files
