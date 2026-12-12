@@ -106,7 +106,7 @@ If you do not agree with these terms, do not install or use this software.
 
 ## Personal Edition development
 
-This checkout is a personal iPhone build in progress. GitHub Actions run [#11](https://github.com/jrajra1937-nobrain/freetube/actions/runs/46589740390) passed on Xcode 26.2: all three playback-resolver XCTest cases, Release simulator and device ARM64 builds, and unsigned IPA packaging. The IPA is not signed and must be signed by a legitimate tool before installation; no iPhone installation or playback validation is claimed.
+The latest verified build is [CI run #19](https://github.com/jrajra1937-nobrain/freetube/actions/runs/47235179959) on Xcode 26.2: all three playback-resolver XCTest cases, Release simulator and device ARM64 builds, and unsigned IPA packaging passed. For a free iPhone install using AltStore on Windows ARM64, see [Installation](docs/INSTALLATION.md). Free Apple Account signing must be refreshed every seven days; physical iPhone installation and playback have not been verified from this workspace.
 
 The upstream embedded Google sign-in and cookie capture have been disabled. Account features require a reviewed official OAuth/API implementation. The playback pipeline no longer selects alternate player profiles or keeps formats marked as requiring missing proof-of-origin tokens. Read [the security review](docs/SECURITY.md) before considering account sign-in. Progress and evidence are tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
 
